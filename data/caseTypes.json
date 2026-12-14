@@ -1,0 +1,47 @@
+{
+  "hideout": {
+    "id": "hideout",
+    "label": "도둑 은신처",
+    "icon": "🕵️",
+    "propImage": "./assets/cases/hideout.webp",
+    "themeClass": "theme-hideout",
+    "boardTitle": "수사 지도 단서 보드",
+    "actionLabel": "은신처 지목!"
+  },
+  "fake": {
+    "id": "fake",
+    "label": "가짜 유물 판별",
+    "icon": "🏺",
+    "propImage": "./assets/cases/fake.webp",
+    "themeClass": "theme-fake",
+    "boardTitle": "박물관 감정 단서 보드",
+    "actionLabel": "가짜 유물 지목!"
+  },
+  "sender": {
+    "id": "sender",
+    "label": "익명 편지 발신인",
+    "icon": "✉️",
+    "propImage": "./assets/cases/sender.webp",
+    "themeClass": "theme-sender",
+    "boardTitle": "용의자 프로파일 보드",
+    "actionLabel": "발신인 지목!"
+  },
+  "route": {
+    "id": "route",
+    "label": "밀수 화물 경로",
+    "icon": "🚢",
+    "propImage": "./assets/cases/hideout.webp",
+    "themeClass": "theme-route",
+    "boardTitle": "교통망 봉쇄 보드",
+    "actionLabel": "밀수 경로 지목!"
+  },
+  "festival": {
+    "id": "festival",
+    "label": "사라진 축제 초대장",
+    "icon": "🎭",
+    "propImage": "./assets/cases/sender.webp",
+    "themeClass": "theme-festival",
+    "boardTitle": "초대장 복원 보드",
+    "actionLabel": "축제 장소 지목!"
+  }
+}

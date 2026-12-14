@@ -1,0 +1,78 @@
+{
+  "id": "asia_china",
+  "continent": "asia",
+  "country": "중국",
+  "caseType": "fake",
+  "worldPos": { "x": 78.5, "y": 34.5 },
+  "heroImage": "./assets/bg/asia_china.webp",
+  "mapImage": "./assets/maps/asia_china_map.webp",
+  "spawnPos": { "x": 0.5, "y": 0.5 },
+  "prompt": "박물관에 섞인 가짜 유물 보관소로 돌입하라!",
+  "options": ["만리장성 벽돌", "병마용 도자기", "자금성 청기와", "실크로드 비단"],
+  "suspectPositions": [
+    { "x": 0.20, "y": 0.20 },
+    { "x": 0.80, "y": 0.22 },
+    { "x": 0.80, "y": 0.80 },
+    { "x": 0.20, "y": 0.82 }
+  ],
+  "answerIndex": 2,
+  "epilogue": "황제의 노란 기와가 아닌 '청기와' 위조품을 정확히 감별해 압수했습니다!",
+  "learningPoint": "중국은 넓은 영토와 오랜 제국 역사를 지녔으며, 자금성·만리장성·실크로드 등 대표 문화유산이 있습니다.",
+  "quizzes": [
+    {
+      "domain": "역사",
+      "poiName": "고대 병마용 발굴지",
+      "poiImage": "./assets/poi/china_1.webp",
+      "poiCaption": "진시황릉 인근에서 발굴된 수천 점의 고대 흙인형 유적 현장",
+      "mapPos": { "x": 0.35, "y": 0.33 },
+      "question": "기원전 3세기 중국을 최초로 통일하고 도량형과 문자를 정비한 황제는?",
+      "choices": ["진시황", "나폴레옹", "알렉산드로스", "칭기즈 칸"],
+      "answer": 0,
+      "hint": "진나라 유물은 진짜!"
+    },
+    {
+      "domain": "지리·환경",
+      "poiName": "북방 고원 초소",
+      "poiImage": "./assets/poi/china_2.webp",
+      "poiCaption": "중국 북부 건조 스텝 지대와 산능선을 따라 이어진 고대 방어 성벽",
+      "mapPos": { "x": 0.65, "y": 0.32 },
+      "question": "중국 북부 내륙과 몽골 일대에 걸쳐 나타나는 건조하고 일교차가 큰 환경은?",
+      "choices": ["열대 우림", "건조 스텝·사막", "남극 빙하", "해양성 습지"],
+      "answer": 1,
+      "hint": "북쪽 국경 성벽은 진짜!"
+    },
+    {
+      "domain": "경제",
+      "poiName": "실크로드 대상 숙소",
+      "poiImage": "./assets/poi/china_3.webp",
+      "poiCaption": "서역과 중국을 잇던 옛 육상 교역로의 내륙 강변 거점",
+      "mapPos": { "x": 0.34, "y": 0.68 },
+      "question": "고대 중국에서 서역과 유럽까지 비단·도자기 등을 수출하던 육상 교역로는?",
+      "choices": ["실크로드", "아마존 수로", "시베리아 해협", "알프스 터널"],
+      "answer": 0,
+      "hint": "서역 교역 특산품 진짜!"
+    },
+    {
+      "domain": "사회문화",
+      "poiName": "황실 복원 공방",
+      "poiImage": "./assets/poi/china_4.webp",
+      "poiCaption": "전통 정원과 고대 누각의 색채 양식을 연구하는 황실 문화 공방",
+      "mapPos": { "x": 0.66, "y": 0.68 },
+      "question": "명·청 시대 중국 황제가 살던 자금성 지붕에서 황제의 권위를 상징했던 색은?",
+      "choices": ["형광 분홍색", "황금빛 노란색", "짙은 검정색", "에메랄드 녹색"],
+      "answer": 1,
+      "hint": "황제 궁전은 노란 기와!"
+    },
+    {
+      "domain": "정치",
+      "poiName": "중앙 문화 관리국",
+      "poiImage": "./assets/poi/china_5.webp",
+      "poiCaption": "웅장한 성곽과 중앙 대로를 품은 중국 수도 행정 중심지",
+      "mapPos": { "x": 0.50, "y": 0.18 },
+      "question": "현재 중화인민공화국의 중앙 정부가 자리 잡은 수도 도시는?",
+      "choices": ["베이징", "오사카", "하노이", "울란바토르"],
+      "answer": 0,
+      "hint": "수도 궁궐 전시품 이상!"
+    }
+  ]
+}

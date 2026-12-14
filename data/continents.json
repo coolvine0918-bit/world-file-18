@@ -1,0 +1,64 @@
+{
+  "continents": [
+    {
+      "id": "asia",
+      "name": "아시아",
+      "subtitle": "동아시아 3개국 사건 파일",
+      "emoji": "🌏",
+      "available": true,
+      "worldPos": { "x": 75, "y": 31 },
+      "zoom": { "x": 82, "y": 33.5, "scale": 3.0 },
+      "countries": ["asia_korea", "asia_china", "asia_japan"]
+    },
+    {
+      "id": "europe",
+      "name": "유럽",
+      "subtitle": "2단계 확장 예정",
+      "emoji": "🏰",
+      "available": false,
+      "worldPos": { "x": 52, "y": 24 },
+      "zoom": { "x": 52, "y": 24, "scale": 2.8 },
+      "countries": ["europe_italy", "europe_france", "europe_norway"]
+    },
+    {
+      "id": "africa",
+      "name": "아프리카",
+      "subtitle": "2단계 확장 예정",
+      "emoji": "🦁",
+      "available": false,
+      "worldPos": { "x": 53, "y": 50 },
+      "zoom": { "x": 53, "y": 50, "scale": 2.5 },
+      "countries": ["africa_egypt", "africa_kenya", "africa_morocco"]
+    },
+    {
+      "id": "north_america",
+      "name": "북아메리카",
+      "subtitle": "2단계 확장 예정",
+      "emoji": "🗽",
+      "available": false,
+      "worldPos": { "x": 20, "y": 27 },
+      "zoom": { "x": 20, "y": 27, "scale": 2.5 },
+      "countries": ["north_america_usa", "north_america_panama", "north_america_cuba"]
+    },
+    {
+      "id": "south_america",
+      "name": "남아메리카",
+      "subtitle": "2단계 확장 예정",
+      "emoji": "🦜",
+      "available": false,
+      "worldPos": { "x": 30, "y": 60 },
+      "zoom": { "x": 30, "y": 60, "scale": 2.5 },
+      "countries": ["south_america_peru", "south_america_colombia", "south_america_brazil"]
+    },
+    {
+      "id": "oceania",
+      "name": "오세아니아",
+      "subtitle": "2단계 확장 예정",
+      "emoji": "🦘",
+      "available": false,
+      "worldPos": { "x": 86, "y": 68 },
+      "zoom": { "x": 86, "y": 68, "scale": 2.8 },
+      "countries": ["oceania_australia", "oceania_palau", "oceania_fiji"]
+    }
+  ]
+}

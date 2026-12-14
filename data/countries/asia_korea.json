@@ -1,0 +1,78 @@
+{
+  "id": "asia_korea",
+  "continent": "asia",
+  "country": "대한민국",
+  "caseType": "hideout",
+  "worldPos": { "x": 84.5, "y": 32.8 },
+  "heroImage": "./assets/bg/asia_korea.webp",
+  "mapImage": "./assets/maps/asia_korea_map.webp",
+  "spawnPos": { "x": 0.5, "y": 0.52 },
+  "prompt": "도둑이 숨은 도시 거점을 찾아 돌입하라!",
+  "options": ["부산", "인천", "대구", "제주"],
+  "suspectPositions": [
+    { "x": 0.82, "y": 0.82 },
+    { "x": 0.18, "y": 0.22 },
+    { "x": 0.78, "y": 0.24 },
+    { "x": 0.20, "y": 0.84 }
+  ],
+  "answerIndex": 0,
+  "epilogue": "부산항 국제여객터미널 앞에서 도둑을 완벽히 검거했습니다!",
+  "learningPoint": "대한민국은 지방자치제를 운영하며, 부산은 남동 임해 공업과 해상 무역의 중심 항구 도시입니다.",
+  "quizzes": [
+    {
+      "domain": "정치",
+      "poiName": "지방자치 청사",
+      "poiImage": "./assets/poi/korea_1.webp",
+      "poiCaption": "지역 주민이 뽑은 대표가 지역 행정을 처리하는 시청 청사와 시민 광장",
+      "mapPos": { "x": 0.34, "y": 0.32 },
+      "question": "대한민국에서 주민이 지역 대표를 뽑아 지역의 일을 스스로 처리하는 제도는?",
+      "choices": ["지방자치제", "절대왕정", "군사정권", "연방의회제"],
+      "answer": 0,
+      "hint": "특별자치도는 아님!"
+    },
+    {
+      "domain": "지리·환경",
+      "poiName": "남해안 관측소",
+      "poiImage": "./assets/poi/korea_2.webp",
+      "poiCaption": "바다와 맞닿은 해안 지형과 항구 주변 해상 관측 구역",
+      "mapPos": { "x": 0.66, "y": 0.34 },
+      "question": "한반도에서 바다로 둘러싸여 있고 조수 간만의 차가 크거나 항구 개발에 유리한 지형은?",
+      "choices": ["내륙 분지", "해안 지형", "고원 지대", "만년설 산맥"],
+      "answer": 1,
+      "hint": "바다와 맞닿은 항구!"
+    },
+    {
+      "domain": "역사",
+      "poiName": "임시수도 기념관",
+      "poiImage": "./assets/poi/korea_3.webp",
+      "poiCaption": "6·25 전쟁 피란 시절의 흔적이 남아 있는 붉은 벽돌 언덕 기념관",
+      "mapPos": { "x": 0.36, "y": 0.70 },
+      "question": "1950년 6·25 전쟁 당시 대한민국 정부가 피란 내려가 임시수도로 삼았던 남쪽 항구 도시는?",
+      "choices": ["부산", "평양", "춘천", "강릉"],
+      "answer": 0,
+      "hint": "피란 임시수도였던 곳!"
+    },
+    {
+      "domain": "경제",
+      "poiName": "컨테이너 물류 부두",
+      "poiImage": "./assets/poi/korea_4.webp",
+      "poiCaption": "수출입 화물이 쉴 새 없이 오가는 대형 컨테이너 항만 터미널",
+      "mapPos": { "x": 0.68, "y": 0.68 },
+      "question": "한국 경제가 수출 중심으로 성장하는 데 핵심 역할을 하는 대량 화물 운송 수단은?",
+      "choices": ["사막 낙타 운송", "해상 컨테이너선", "내륙 운하 마차", "산악 케이블카"],
+      "answer": 1,
+      "hint": "국내 최대 컨테이너항!"
+    },
+    {
+      "domain": "사회문화",
+      "poiName": "해변 영화의 광장",
+      "poiImage": "./assets/poi/korea_5.webp",
+      "poiCaption": "전통과 현대 야경이 어우러져 지역 문화 축제가 열리는 도심 풍경",
+      "mapPos": { "x": 0.50, "y": 0.20 },
+      "question": "한국의 지역 문화 축제가 지역 사회에 주는 가장 큰 긍정적 효과는?",
+      "choices": ["지역 공동체 활력과 문화 교류", "모든 학교 수업 전면 중단", "해외 무역 완전 차단", "화폐 사용 전면 금지"],
+      "answer": 0,
+      "hint": "가을 국제영화제 개최!"
+    }
+  ]
+}

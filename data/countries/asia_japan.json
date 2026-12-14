@@ -1,0 +1,78 @@
+{
+  "id": "asia_japan",
+  "continent": "asia",
+  "country": "일본",
+  "caseType": "sender",
+  "worldPos": { "x": 88.2, "y": 33.8 },
+  "heroImage": "./assets/bg/asia_japan.webp",
+  "mapImage": "./assets/maps/asia_japan_map.webp",
+  "spawnPos": { "x": 0.5, "y": 0.52 },
+  "prompt": "암호 편지를 보낸 용의자 거점으로 돌입하라!",
+  "options": ["홋카이도 어부", "도쿄 전철 기관사", "교토 전통 도예가", "오키나와 잠수부"],
+  "suspectPositions": [
+    { "x": 0.80, "y": 0.20 },
+    { "x": 0.22, "y": 0.22 },
+    { "x": 0.78, "y": 0.80 },
+    { "x": 0.20, "y": 0.80 }
+  ],
+  "answerIndex": 2,
+  "epilogue": "교토의 오래된 공방에서 암호 편지를 보낸 전통 도예가를 찾아냈습니다!",
+  "learningPoint": "일본은 남북으로 긴 섬나라로 기후 차가 크며, 도쿄(현 수도)와 교토(옛 수도) 등 지역 특색이 뚜렷합니다.",
+  "quizzes": [
+    {
+      "domain": "지리·환경",
+      "poiName": "열도 기상 관측소",
+      "poiImage": "./assets/poi/japan_1.webp",
+      "poiCaption": "사방이 바다로 둘러싸인 일본 열도의 해안과 산지 기상 관측 구역",
+      "mapPos": { "x": 0.35, "y": 0.34 },
+      "question": "일본이 북쪽 홋카이도(한랭)부터 남쪽 오키나와(아열대)까지 기후가 크게 다른 이유는?",
+      "choices": ["남북으로 길게 뻗은 위도 차", "바다가 전혀 없는 내륙국이라서", "적도 바로 위에만 있어서", "사계절이 완전히 없어서"],
+      "answer": 0,
+      "hint": "아열대 섬 거주 아님!"
+    },
+    {
+      "domain": "경제",
+      "poiName": "북부 어항 경매장",
+      "poiImage": "./assets/poi/japan_2.webp",
+      "poiCaption": "한류와 난류가 만나는 일본 북부 해역의 활기찬 수산업 어항",
+      "mapPos": { "x": 0.65, "y": 0.34 },
+      "question": "일본 북부 해역에서 한류와 난류가 만나 어족 자원이 풍부해 발달한 산업은?",
+      "choices": ["수산업(어업)", "열대 야자 재배", "사막 유목업", "고산 낙농업"],
+      "answer": 0,
+      "hint": "바다 어업 종사자 아님!"
+    },
+    {
+      "domain": "정치",
+      "poiName": "중앙 행정 역전",
+      "poiImage": "./assets/poi/japan_3.webp",
+      "poiCaption": "국회와 중앙 정부가 밀집한 현대 일본 수도 도심 철도망",
+      "mapPos": { "x": 0.36, "y": 0.68 },
+      "question": "일본에서 국회와 내각이 위치하며 현재 행정·정치의 중심 역할을 하는 수도는?",
+      "choices": ["도쿄", "삿포로", "나고야", "후쿠오카"],
+      "answer": 0,
+      "hint": "현재 수도 거주자 아님!"
+    },
+    {
+      "domain": "역사",
+      "poiName": "고도(古都) 사찰 거리",
+      "poiImage": "./assets/poi/japan_4.webp",
+      "poiCaption": "천 년의 역사를 간직한 옛 수도 교토의 전통 목조 가옥과 등불 골목",
+      "mapPos": { "x": 0.65, "y": 0.66 },
+      "question": "794년부터 메이지 유신 이전까지 천 년 넘게 일본의 수도로 문화가 꽃피었던 도시는?",
+      "choices": ["교토", "요코하마", "센다이", "고베"],
+      "answer": 0,
+      "hint": "천년 옛 수도에 거주!"
+    },
+    {
+      "domain": "사회문화",
+      "poiName": "전통 도자기 공방",
+      "poiImage": "./assets/poi/japan_5.webp",
+      "poiCaption": "오랜 장인 정신으로 전통 공예를 이어가는 지역 공방 지구",
+      "mapPos": { "x": 0.50, "y": 0.19 },
+      "question": "일본 사회에서 오랜 세월 이어져 온 도자기·다도·전통 목조건축을 대하는 태도로 알맞은 것은?",
+      "choices": ["장인 정신과 전통문화 보존", "모든 전통 유산 즉시 철거", "문자 사용 전면 폐지", "외국어만 공식 사용"],
+      "answer": 0,
+      "hint": "전통 공예품 장인!"
+    }
+  ]
+}
