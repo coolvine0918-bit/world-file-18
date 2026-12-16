@@ -70,7 +70,8 @@ export class RivalEngine {
     this.rivalTotalTreasures = 0;
     this.rivalScore = 0;
     this.elapsedInStep = 0;
-    this.isPaused = false;
+    this.graceSecondsLeft = 0;
+    this.stunSecondsLeft = 0;
     this.timerId = null;
 
     const firstCity = this.getCurrentCityName();
@@ -106,11 +107,67 @@ export class RivalEngine {
     }
   }
 
-  setPaused(paused) {
-    const next = Boolean(paused);
-    if (this.isPaused === next) return;
-    this.isPaused = next;
+  triggerReadingGrace(seconds = 3) {
+    if (!this.getCurrentCityId()) return;
+    this.graceSecondsLeft = Math.max(this.graceSecondsLeft, seconds);
     this.onTick?.(this.getSnapshot());
+  }
+
+  clearReadingGrace() {
+    if (this.graceSecondsLeft === 0) return;
+    this.graceSecondsLeft = 0;
+    this.onTick?.(this.getSnapshot());
+  }
+
+  delayRival(seconds = 4, reasonText = '') {
+    if (!this.getCurrentCityId()) return;
+    const reduceFromElapsed = Math.min(this.elapsedInStep, seconds);
+    this.elapsedInStep -= reduceFromElapsed;
+    const leftover = seconds - reduceFromElapsed;
+    if (leftover > 0) {
+      this.stunSecondsLeft += leftover;
+    }
+    if (reasonText) {
+      this.statusText = reasonText;
+    }
+    this.onTick?.(this.getSnapshot());
+  }
+
+  boostRival(seconds = 3, reasonText = '') {
+    const currentId = this.getCurrentCityId();
+    if (!currentId) return;
+    this.graceSecondsLeft = 0;
+    this.stunSecondsLeft = 0;
+    this.elapsedInStep += seconds;
+    if (reasonText) {
+      this.statusText = reasonText;
+    }
+    const interval = this.getIntervalSec();
+    if (this.elapsedInStep >= interval) {
+      this.elapsedInStep = 0;
+      this.advanceTreasure();
+      return;
+    }
+    this.onTick?.(this.getSnapshot());
+  }
+
+  prioritizeCity(cityId) {
+    if (!cityId) return;
+    const currentId = this.getCurrentCityId();
+    if (!currentId || currentId === cityId) return;
+    const idx = this.cityOrder.indexOf(cityId, this.cityIndex + 1);
+    if (idx > this.cityIndex + 1) {
+      this.cityOrder.splice(idx, 1);
+      this.cityOrder.splice(this.cityIndex + 1, 0, cityId);
+    }
+  }
+
+  reactToPlayerClear(cityId) {
+    const cityName = this.cityNames[cityId] || cityId;
+    if (!this.rivalClaimedCities.has(cityId)) {
+      this.statusText = `크윽! [${cityName}] 깃발을 뺏겼다… 다음 도시는 절대 안 진다!`;
+      this.onTick?.(this.getSnapshot());
+    }
   }
 
   setDifficulty(level) {
@@ -124,10 +181,21 @@ export class RivalEngine {
   }
 
   secondTick() {
-    if (this.isPaused) return;
     const currentId = this.getCurrentCityId();
     if (!currentId) {
       this.stop();
+      return;
+    }
+
+    if (this.graceSecondsLeft > 0) {
+      this.graceSecondsLeft -= 1;
+      this.onTick?.(this.getSnapshot());
+      return;
+    }
+
+    if (this.stunSecondsLeft > 0) {
+      this.stunSecondsLeft -= 1;
+      this.onTick?.(this.getSnapshot());
       return;
     }
 
@@ -202,7 +270,10 @@ export class RivalEngine {
       secondsUntilNextTreasure: remaining,
       stepProgress,
       statusText: this.statusText,
-      isPaused: this.isPaused,
+      graceSecondsLeft: this.graceSecondsLeft,
+      stunSecondsLeft: this.stunSecondsLeft,
+      isReadingGrace: this.graceSecondsLeft > 0,
+      isStunned: this.stunSecondsLeft > 0,
       isFinished: currentId === null,
     };
   }

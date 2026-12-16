@@ -217,23 +217,6 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
   modalRoot.innerHTML = `
     <div class="modal-backdrop">
       <div class="modal-card glass-card entry-quiz-modal">
-        <div class="modal-rival-bar ${rival.isPaused ? 'is-paused' : ''}">
-          <div class="modal-rival-row">
-            ${getJetAvatarSvg('jet-avatar jet-avatar-sm')}
-            <span id="modal-rival-status">
-              ${
-                rival.isFinished
-                  ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
-                  : rival.isPaused
-                    ? `⏸ 문제 읽는 중 · 제트 일시정지 (${rival.rivalTotalTreasures}/12)`
-                    : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 탐색중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
-              }
-            </span>
-          </div>
-          <div class="modal-rival-track">
-            <div class="modal-rival-fill" id="modal-rival-gauge" style="width: ${Math.round((rival.stepProgress || 0) * 100)}%"></div>
-          </div>
-        </div>
         <div class="modal-header">
           <div class="modal-badges">
             <span class="domain-badge">${ac.data.country} · ${eq.category}</span>
@@ -263,9 +246,29 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             .join('')}
         </div>
 
+        <div id="modal-rival-bar" class="modal-rival-bar ${rival.isReadingGrace ? 'is-grace' : ''} ${rival.isStunned ? 'is-stunned' : ''}">
+          <div class="modal-rival-row">
+            ${getJetAvatarSvg('jet-avatar jet-avatar-sm')}
+            <span id="modal-rival-status">
+              ${
+                rival.isFinished
+                  ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
+                  : rival.isReadingGrace
+                    ? `👀 읽기 보호 ${rival.graceSecondsLeft}초 · 제트 대기 중 (${rival.rivalTotalTreasures}/12)`
+                    : rival.isStunned
+                      ? `💫 제트 ${rival.stunSecondsLeft}초 주춤! (${rival.rivalTotalTreasures}/12)`
+                      : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 추격 중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
+              }
+            </span>
+          </div>
+          <div class="modal-rival-track">
+            <div class="modal-rival-fill" id="modal-rival-gauge" style="width: ${Math.round((rival.stepProgress || 0) * 100)}%"></div>
+          </div>
+        </div>
+
         ${
           qs.status === 'pending' && qs.attemptsUsed > 0
-            ? `<div class="quiz-feedback is-hint">오답입니다! 다시 선택해보세요.</div>`
+            ? `<div class="quiz-feedback is-hint">오답입니다! 다시 선택해보세요.${qs.rivalEffect ? ` (${qs.rivalEffect})` : ''}</div>`
             : ''
         }
 
@@ -276,7 +279,7 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
               <div class="unlock-icon-anim">🔓</div>
               <div>
                 <strong>${city.name} 빗장 해제 성공!</strong>
-                <p>${sess.entryReward?.icon || '🔑'} ${sess.entryReward?.label || ''} (+${sess.entryReward?.points || 0}점)</p>
+                <p>${sess.entryReward?.icon || '🔑'} ${sess.entryReward?.label || ''} (+${sess.entryReward?.points || 0}점)${qs.rivalEffect ? ` · ${qs.rivalEffect}` : ''}</p>
               </div>
             </div>
             <div class="quiz-feedback is-success">📘 ${eq.explanation}</div>

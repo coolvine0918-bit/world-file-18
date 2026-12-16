@@ -36,9 +36,11 @@ function updateRivalLiveDom(snapshot) {
   if (!snapshot) return;
   const secText = snapshot.isFinished
     ? '완주!'
-    : snapshot.isPaused
-      ? '⏸ 퀴즈 풀이 중 일시정지'
-      : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
+    : snapshot.isReadingGrace
+      ? `👀 읽기 보호 ${snapshot.graceSecondsLeft}초`
+      : snapshot.isStunned
+        ? `💫 제트 주춤 (${snapshot.stunSecondsLeft}초)`
+        : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
   const pct = `${Math.round((snapshot.stepProgress || 0) * 100)}%`;
 
   const cdEl = document.getElementById('rival-countdown-text');
@@ -51,21 +53,31 @@ function updateRivalLiveDom(snapshot) {
   if (streetCdEl) {
     streetCdEl.textContent = snapshot.isFinished
       ? '🏁 완주'
-      : snapshot.isPaused
-        ? '⏸ 일시정지'
-        : `${snapshot.rivalCurrentCityName || ''} · ${snapshot.secondsUntilNextTreasure}초`;
+      : snapshot.isReadingGrace
+        ? `👀 읽기 ${snapshot.graceSecondsLeft}초`
+        : snapshot.isStunned
+          ? `💫 주춤 ${snapshot.stunSecondsLeft}초`
+          : `${snapshot.rivalCurrentCityName || ''} · ${snapshot.secondsUntilNextTreasure}초`;
   }
 
   const streetGaugeEl = document.getElementById('street-rival-gauge');
   if (streetGaugeEl) streetGaugeEl.style.width = pct;
 
+  const modalBarEl = document.getElementById('modal-rival-bar');
+  if (modalBarEl) {
+    modalBarEl.classList.toggle('is-grace', Boolean(snapshot.isReadingGrace));
+    modalBarEl.classList.toggle('is-stunned', Boolean(snapshot.isStunned));
+  }
+
   const modalStatusEl = document.getElementById('modal-rival-status');
   if (modalStatusEl) {
     modalStatusEl.textContent = snapshot.isFinished
       ? `🏁 제트 완주 (${snapshot.rivalTotalTreasures}/12)`
-      : snapshot.isPaused
-        ? `⏸ 문제 읽는 중 · 제트 일시정지 (${snapshot.rivalTotalTreasures}/12)`
-        : `🤖 제트 [${snapshot.rivalCurrentCityName}] 탐색중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
+      : snapshot.isReadingGrace
+        ? `👀 읽기 보호 ${snapshot.graceSecondsLeft}초 · 제트 대기 중 (${snapshot.rivalTotalTreasures}/12)`
+        : snapshot.isStunned
+          ? `💫 제트 ${snapshot.stunSecondsLeft}초 주춤! (${snapshot.rivalTotalTreasures}/12)`
+          : `⚡ 제트 [${snapshot.rivalCurrentCityName}] 추격 중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
   }
 
   const modalGaugeEl = document.getElementById('modal-rival-gauge');
@@ -77,6 +89,7 @@ class GameStateManager {
     this.listeners = new Set();
     this.cityTimerId = null;
     this.rivalEngine = null;
+    this.quizOpenedAt = 0;
     this.toastCallback = null;
     this.justCompletedCountryId = null;
     this.justCompletedContinentId = null;
@@ -121,16 +134,12 @@ class GameStateManager {
     return () => this.listeners.delete(fn);
   }
 
-  syncRivalPause() {
-    if (!this.rivalEngine) return;
+  isQuizModalOpen() {
     const ac = this.state.activeCountry;
-    const isQuizModalOpen = Boolean(ac && (ac.openEntryCityId || ac.openTreasureId));
-    this.rivalEngine.setPaused(isQuizModalOpen);
-    this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
+    return Boolean(ac && (ac.openEntryCityId || ac.openTreasureId));
   }
 
   notify() {
-    this.syncRivalPause();
     for (const fn of this.listeners) {
       fn(this.state);
     }
@@ -276,17 +285,19 @@ class GameStateManager {
       },
       onUpdate: (snapshot) => {
         this.state.rivalSnapshot = snapshot;
-        if (!this.rivalEngine?.isPaused) {
+        if (this.isQuizModalOpen()) {
+          updateRivalLiveDom(snapshot);
+        } else {
           this.notify();
         }
       },
       onAction: (message) => {
-        if (!this.rivalEngine?.isPaused) {
+        if (!this.isQuizModalOpen()) {
           this.toastCallback?.(message);
         }
       },
       onCityClaimed: (cityId) => {
-        if (this.rivalEngine?.isPaused) return;
+        if (this.isQuizModalOpen()) return;
         const city = countryData.cities.find((c) => c.id === cityId);
         sound.playRivalAlert();
         this.toastCallback?.(`⚡ 라이벌 제트가 [${city?.name || cityId}] 보물을 먼저 선점했습니다!`);
@@ -346,6 +357,9 @@ class GameStateManager {
       };
     }
     ac.openEntryCityId = cityId;
+    this.quizOpenedAt = Date.now();
+    this.rivalEngine?.triggerReadingGrace(3);
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     sound.playClick();
     this.notify();
   }
@@ -354,6 +368,8 @@ class GameStateManager {
     const ac = this.state.activeCountry;
     if (!ac) return;
     ac.openEntryCityId = null;
+    this.rivalEngine?.clearReadingGrace();
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     this.notify();
   }
 
@@ -371,6 +387,15 @@ class GameStateManager {
     if (isCorrect) {
       eq.attemptsUsed += 1;
       eq.status = 'solved';
+      const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
+      if (solveSec <= 6) {
+        this.rivalEngine?.delayRival(4, '⚡ 빠르네! 제트가 4초 주춤했다!');
+        eq.rivalEffect = '⚡ 스피드 돌파! 제트 4초 지연';
+      } else {
+        eq.rivalEffect = '';
+      }
+      this.rivalEngine?.clearReadingGrace();
+      this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
       const reward = getEntryKeyReward(eq.attemptsUsed);
       sess.unlocked = true;
       sess.entryReward = reward;
@@ -382,6 +407,9 @@ class GameStateManager {
 
     eq.attemptsUsed += 1;
     eq.wrongChoices.push(choiceIndex);
+    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
+    eq.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     if (eq.attemptsUsed >= 3) {
       eq.status = 'failed';
       sound.playWrong();
@@ -404,6 +432,9 @@ class GameStateManager {
     ac.openTreasureId = null;
     this.state.activeCityId = cityId;
     this.state.view = VIEWS.CITY_STREET;
+    this.rivalEngine?.clearReadingGrace();
+    this.rivalEngine?.prioritizeCity(cityId);
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
 
     // 이미 클리어된 도시 재탐험 시 보물 상태 리셋해서 다시 즐길 수 있게 지원
     const city = ac.data.cities.find((c) => c.id === cityId);
@@ -556,6 +587,12 @@ class GameStateManager {
     const sess = ac.citySessions[cityId];
     if (!sess) return;
     ac.openTreasureId = treasureId;
+    const ts = sess.treasureStates?.[treasureId];
+    if (ts && ts.status !== 'solved') {
+      this.quizOpenedAt = Date.now();
+      this.rivalEngine?.triggerReadingGrace(3);
+      this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
+    }
     sound.playClick();
     this.notify();
   }
@@ -566,6 +603,8 @@ class GameStateManager {
     const cityId = this.state.activeCityId;
     const sess = ac.citySessions[cityId];
     ac.openTreasureId = null;
+    this.rivalEngine?.clearReadingGrace();
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     if (sess && !sess.clearResult) {
       this.checkAndCompleteCity(cityId);
     }
@@ -592,10 +631,25 @@ class GameStateManager {
       if (this.state.combo > this.state.maxSessionCombo) {
         this.state.maxSessionCombo = this.state.combo;
       }
-      const pts = calculateTreasurePoints({
+      const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
+      if (solveSec <= 6) {
+        this.rivalEngine?.delayRival(4, '⚡ 스피드 돌파! 제트가 4초 주춤했다!');
+        ts.rivalEffect = '⚡ 스피드 돌파! 제트 4초 지연';
+      } else {
+        ts.rivalEffect = '';
+      }
+      this.rivalEngine?.clearReadingGrace();
+      const playerSolvedCount = Object.values(sess.treasureStates).filter((s) => s.status === 'solved').length;
+      const rivalCityCount = this.rivalEngine?.rivalCityProgress?.[cityId] || 0;
+      const firstClaimBonus = playerSolvedCount > rivalCityCount ? 150 : 0;
+      this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
+
+      const basePts = calculateTreasurePoints({
         combo: this.state.combo,
         attemptsUsed: ts.attemptsUsed,
       });
+      const pts = basePts + firstClaimBonus;
+      ts.firstClaimBonus = firstClaimBonus;
       ts.points = pts;
       this.state.save = recordTreasureFound(treasure.id, pts, this.state.combo);
       sound.playTreasure();
@@ -606,6 +660,9 @@ class GameStateManager {
     ts.attemptsUsed += 1;
     ts.wrongChoices.push(choiceIndex);
     this.state.combo = 0;
+    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
+    ts.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
+    this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     sound.playWrong();
     this.notify();
     return { outcome: 'retry' };
@@ -622,6 +679,7 @@ class GameStateManager {
     if (!allSolved) return;
 
     this.clearCityTimer();
+    this.rivalEngine?.reactToPlayerClear(cityId);
     const rivalClaimed = this.state.rivalSnapshot?.rivalClaimedCities?.has(cityId) || false;
     const wonRivalFlag = !rivalClaimed;
     const treasurePointsTotal = city.treasures.reduce(

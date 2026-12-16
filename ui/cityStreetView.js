@@ -249,27 +249,6 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
         </div>
 
         <div class="treasure-quiz-pane">
-          ${
-            rival
-              ? `<div class="modal-rival-bar ${rival.isPaused ? 'is-paused' : ''}">
-                   <div class="modal-rival-row">
-                     ${getJetAvatarSvg('jet-avatar jet-avatar-sm')}
-                     <span id="modal-rival-status">
-                       ${
-                         rival.isFinished
-                           ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
-                           : rival.isPaused
-                             ? `⏸ 문제 읽는 중 · 제트 일시정지 (${rival.rivalTotalTreasures}/12)`
-                             : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 탐색중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
-                       }
-                     </span>
-                   </div>
-                   <div class="modal-rival-track">
-                     <div class="modal-rival-fill" id="modal-rival-gauge" style="width: ${Math.round((rival.stepProgress || 0) * 100)}%"></div>
-                   </div>
-                 </div>`
-              : ''
-          }
           <div class="modal-header">
             <span class="domain-badge">${city.name} 보물 퀴즈</span>
             <span class="combo-mini-badge">현재 콤보 ×${mult.toFixed(1)}</span>
@@ -297,8 +276,32 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
           </div>
 
           ${
+            rival
+              ? `<div id="modal-rival-bar" class="modal-rival-bar ${rival.isReadingGrace ? 'is-grace' : ''} ${rival.isStunned ? 'is-stunned' : ''}">
+                   <div class="modal-rival-row">
+                     ${getJetAvatarSvg('jet-avatar jet-avatar-sm')}
+                     <span id="modal-rival-status">
+                       ${
+                         rival.isFinished
+                           ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
+                           : rival.isReadingGrace
+                             ? `👀 읽기 보호 ${rival.graceSecondsLeft}초 · 제트 대기 중 (${rival.rivalTotalTreasures}/12)`
+                             : rival.isStunned
+                               ? `💫 제트 ${rival.stunSecondsLeft}초 주춤! (${rival.rivalTotalTreasures}/12)`
+                               : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 추격 중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
+                       }
+                     </span>
+                   </div>
+                   <div class="modal-rival-track">
+                     <div class="modal-rival-fill" id="modal-rival-gauge" style="width: ${Math.round((rival.stepProgress || 0) * 100)}%"></div>
+                   </div>
+                 </div>`
+              : ''
+          }
+
+          ${
             !isSolved && ts.attemptsUsed > 0
-              ? `<div class="quiz-feedback is-hint">아쉽습니다! 다른 보기를 선택해보세요. (오답 시 콤보 초기화)</div>`
+              ? `<div class="quiz-feedback is-hint">아쉽습니다! 다른 보기를 선택해보세요. (오답 시 콤보 초기화${ts.rivalEffect ? ` · ${ts.rivalEffect}` : ''})</div>`
               : ''
           }
 
@@ -306,7 +309,7 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
             isSolved
               ? `
               <div class="quiz-feedback is-success">
-                <strong>🎉 보물 획득! (+${ts.points}점)</strong><br/>
+                <strong>🎉 보물 획득! (+${ts.points}점)${ts.firstClaimBonus ? ` · 🏆 제트보다 먼저 선점 +${ts.firstClaimBonus}점` : ''}${ts.rivalEffect ? ` · ${ts.rivalEffect}` : ''}</strong><br/>
                 ${treasure.quiz.explanation}
               </div>
               <div class="modal-footer">
