@@ -217,14 +217,16 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
   modalRoot.innerHTML = `
     <div class="modal-backdrop">
       <div class="modal-card glass-card entry-quiz-modal">
-        <div class="modal-rival-bar">
+        <div class="modal-rival-bar ${rival.isPaused ? 'is-paused' : ''}">
           <div class="modal-rival-row">
             ${getJetAvatarSvg('jet-avatar jet-avatar-sm')}
             <span id="modal-rival-status">
               ${
                 rival.isFinished
                   ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
-                  : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 탐색중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
+                  : rival.isPaused
+                    ? `⏸ 문제 읽는 중 · 제트 일시정지 (${rival.rivalTotalTreasures}/12)`
+                    : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 탐색중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
               }
             </span>
           </div>

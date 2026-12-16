@@ -2970,6 +2970,17 @@ body {
   transition: width 0.35s linear;
 }
 
+.modal-rival-bar.is-paused {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+}
+
+.modal-rival-bar.is-paused .modal-rival-fill {
+  background: #64748b;
+  transition: none;
+}
+
 .rival-verdict-banner {
   padding: 10px 14px;
   border-radius: 12px;

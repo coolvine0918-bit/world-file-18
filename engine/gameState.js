@@ -36,7 +36,9 @@ function updateRivalLiveDom(snapshot) {
   if (!snapshot) return;
   const secText = snapshot.isFinished
     ? '완주!'
-    : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
+    : snapshot.isPaused
+      ? '⏸ 퀴즈 풀이 중 일시정지'
+      : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
   const pct = `${Math.round((snapshot.stepProgress || 0) * 100)}%`;
 
   const cdEl = document.getElementById('rival-countdown-text');
@@ -49,7 +51,9 @@ function updateRivalLiveDom(snapshot) {
   if (streetCdEl) {
     streetCdEl.textContent = snapshot.isFinished
       ? '🏁 완주'
-      : `${snapshot.rivalCurrentCityName || ''} · ${snapshot.secondsUntilNextTreasure}초`;
+      : snapshot.isPaused
+        ? '⏸ 일시정지'
+        : `${snapshot.rivalCurrentCityName || ''} · ${snapshot.secondsUntilNextTreasure}초`;
   }
 
   const streetGaugeEl = document.getElementById('street-rival-gauge');
@@ -59,7 +63,9 @@ function updateRivalLiveDom(snapshot) {
   if (modalStatusEl) {
     modalStatusEl.textContent = snapshot.isFinished
       ? `🏁 제트 완주 (${snapshot.rivalTotalTreasures}/12)`
-      : `🤖 제트 [${snapshot.rivalCurrentCityName}] 탐색중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
+      : snapshot.isPaused
+        ? `⏸ 문제 읽는 중 · 제트 일시정지 (${snapshot.rivalTotalTreasures}/12)`
+        : `🤖 제트 [${snapshot.rivalCurrentCityName}] 탐색중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
   }
 
   const modalGaugeEl = document.getElementById('modal-rival-gauge');
@@ -115,7 +121,16 @@ class GameStateManager {
     return () => this.listeners.delete(fn);
   }
 
+  syncRivalPause() {
+    if (!this.rivalEngine) return;
+    const ac = this.state.activeCountry;
+    const isQuizModalOpen = Boolean(ac && (ac.openEntryCityId || ac.openTreasureId));
+    this.rivalEngine.setPaused(isQuizModalOpen);
+    this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
+  }
+
   notify() {
+    this.syncRivalPause();
     for (const fn of this.listeners) {
       fn(this.state);
     }
@@ -261,12 +276,17 @@ class GameStateManager {
       },
       onUpdate: (snapshot) => {
         this.state.rivalSnapshot = snapshot;
-        this.notify();
+        if (!this.rivalEngine?.isPaused) {
+          this.notify();
+        }
       },
       onAction: (message) => {
-        this.toastCallback?.(message);
+        if (!this.rivalEngine?.isPaused) {
+          this.toastCallback?.(message);
+        }
       },
       onCityClaimed: (cityId) => {
+        if (this.rivalEngine?.isPaused) return;
         const city = countryData.cities.find((c) => c.id === cityId);
         sound.playRivalAlert();
         this.toastCallback?.(`⚡ 라이벌 제트가 [${city?.name || cityId}] 보물을 먼저 선점했습니다!`);

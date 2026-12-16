@@ -70,6 +70,7 @@ export class RivalEngine {
     this.rivalTotalTreasures = 0;
     this.rivalScore = 0;
     this.elapsedInStep = 0;
+    this.isPaused = false;
     this.timerId = null;
 
     const firstCity = this.getCurrentCityName();
@@ -105,6 +106,13 @@ export class RivalEngine {
     }
   }
 
+  setPaused(paused) {
+    const next = Boolean(paused);
+    if (this.isPaused === next) return;
+    this.isPaused = next;
+    this.onTick?.(this.getSnapshot());
+  }
+
   setDifficulty(level) {
     if (!RIVAL_DIFFICULTIES[level]) return;
     this.difficulty = level;
@@ -116,6 +124,7 @@ export class RivalEngine {
   }
 
   secondTick() {
+    if (this.isPaused) return;
     const currentId = this.getCurrentCityId();
     if (!currentId) {
       this.stop();
@@ -193,6 +202,7 @@ export class RivalEngine {
       secondsUntilNextTreasure: remaining,
       stepProgress,
       statusText: this.statusText,
+      isPaused: this.isPaused,
       isFinished: currentId === null,
     };
   }
