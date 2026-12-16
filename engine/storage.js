@@ -1,48 +1,89 @@
-const STORAGE_KEY = 'world_file_18_save_v1';
+const STORAGE_KEY = 'world_treasure_tour_v2';
 
-const DEFAULT_SAVE = {
-  totalBestScore: 0,
-  sessionBestScore: 0,
-  currentStreak: 0,
-  maxStreak: 0,
-  clearedCountries: [],
-  countryBestScores: {},
-};
+function createEmptySave() {
+  return {
+    unlockedCities: [],
+    clearedCities: [],
+    goldenFlagCities: [],
+    foundTreasures: [],
+    cityBestScores: {},
+    cityBestRanks: {},
+    cityBestTimes: {},
+    clearedCountries: [],
+    maxCombo: 0,
+    currentCombo: 0,
+    totalBestScore: 0,
+    rivalDifficulty: 'normal',
+    lastLocation: null,
+    lastSavedAt: null,
+    cityEntryRewards: {},
+    treasurePoints: {},
+    cityElapsedSeconds: {},
+  };
+}
 
-function computeTotalBest(countryBestScores) {
-  return Object.values(countryBestScores).reduce((sum, val) => sum + (Number(val) || 0), 0);
+function computeTotalBest(cityBestScores) {
+  return Object.values(cityBestScores || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
 }
 
 export function loadSaveData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_SAVE, clearedCountries: [], countryBestScores: {} };
+    if (!raw) return createEmptySave();
     const parsed = JSON.parse(raw);
-    const countryBestScores =
-      parsed && typeof parsed.countryBestScores === 'object' && parsed.countryBestScores !== null
-        ? { ...parsed.countryBestScores }
+    const cityBestScores =
+      parsed?.cityBestScores && typeof parsed.cityBestScores === 'object'
+        ? { ...parsed.cityBestScores }
         : {};
-    const clearedCountries = Array.isArray(parsed?.clearedCountries)
-      ? [...new Set(parsed.clearedCountries)]
-      : [];
-
     return {
-      totalBestScore: computeTotalBest(countryBestScores),
-      sessionBestScore: Number(parsed?.sessionBestScore) || 0,
-      currentStreak: Number(parsed?.currentStreak) || 0,
-      maxStreak: Number(parsed?.maxStreak) || 0,
-      clearedCountries,
-      countryBestScores,
+      unlockedCities: Array.isArray(parsed?.unlockedCities) ? [...new Set(parsed.unlockedCities)] : [],
+      clearedCities: Array.isArray(parsed?.clearedCities) ? [...new Set(parsed.clearedCities)] : [],
+      goldenFlagCities: Array.isArray(parsed?.goldenFlagCities) ? [...new Set(parsed.goldenFlagCities)] : [],
+      foundTreasures: Array.isArray(parsed?.foundTreasures) ? [...new Set(parsed.foundTreasures)] : [],
+      cityBestScores,
+      cityBestRanks:
+        parsed?.cityBestRanks && typeof parsed.cityBestRanks === 'object'
+          ? { ...parsed.cityBestRanks }
+          : {},
+      cityBestTimes:
+        parsed?.cityBestTimes && typeof parsed.cityBestTimes === 'object'
+          ? { ...parsed.cityBestTimes }
+          : {},
+      clearedCountries: Array.isArray(parsed?.clearedCountries) ? [...new Set(parsed.clearedCountries)] : [],
+      maxCombo: Number(parsed?.maxCombo) || 0,
+      currentCombo: Number(parsed?.currentCombo) || 0,
+      totalBestScore: computeTotalBest(cityBestScores),
+      rivalDifficulty: ['easy', 'normal', 'hard'].includes(parsed?.rivalDifficulty)
+        ? parsed.rivalDifficulty
+        : 'normal',
+      lastLocation:
+        parsed?.lastLocation && typeof parsed.lastLocation === 'object'
+          ? { ...parsed.lastLocation }
+          : null,
+      lastSavedAt: typeof parsed?.lastSavedAt === 'string' ? parsed.lastSavedAt : null,
+      cityEntryRewards:
+        parsed?.cityEntryRewards && typeof parsed.cityEntryRewards === 'object'
+          ? { ...parsed.cityEntryRewards }
+          : {},
+      treasurePoints:
+        parsed?.treasurePoints && typeof parsed.treasurePoints === 'object'
+          ? { ...parsed.treasurePoints }
+          : {},
+      cityElapsedSeconds:
+        parsed?.cityElapsedSeconds && typeof parsed.cityElapsedSeconds === 'object'
+          ? { ...parsed.cityElapsedSeconds }
+          : {},
     };
   } catch {
-    return { ...DEFAULT_SAVE, clearedCountries: [], countryBestScores: {} };
+    return createEmptySave();
   }
 }
 
 export function writeSaveData(data) {
   const normalized = {
     ...data,
-    totalBestScore: computeTotalBest(data.countryBestScores || {}),
+    totalBestScore: computeTotalBest(data.cityBestScores),
+    lastSavedAt: new Date().toISOString(),
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
@@ -52,28 +93,82 @@ export function writeSaveData(data) {
   return normalized;
 }
 
-export function recordCaseOutcome({ countryId, score, success, sessionScore }) {
-  const save = loadSaveData();
+const RANK_ORDER = { S: 4, A: 3, B: 2, C: 1 };
 
-  if (success) {
-    save.currentStreak += 1;
-    if (save.currentStreak > save.maxStreak) {
-      save.maxStreak = save.currentStreak;
-    }
-    if (!save.clearedCountries.includes(countryId)) {
-      save.clearedCountries.push(countryId);
-    }
-    const prevBest = Number(save.countryBestScores[countryId]) || 0;
-    if (score > prevBest) {
-      save.countryBestScores[countryId] = score;
-    }
-  } else {
-    // 실패 또는 시간 초과 시 연속 불꽃만 0으로 초기화하고 기존 도장/최고점은 유지
-    save.currentStreak = 0;
+export function recordCityUnlocked(cityKey, entryReward = null) {
+  const save = loadSaveData();
+  if (!save.unlockedCities.includes(cityKey)) {
+    save.unlockedCities.push(cityKey);
+  }
+  if (entryReward) {
+    save.cityEntryRewards[cityKey] = entryReward;
+  }
+  return writeSaveData(save);
+}
+
+export function recordTreasureFound(treasureId, points = 200, currentCombo = 0) {
+  const save = loadSaveData();
+  if (!save.foundTreasures.includes(treasureId)) {
+    save.foundTreasures.push(treasureId);
+  }
+  save.treasurePoints[treasureId] = Number(points) || 200;
+  save.currentCombo = Number(currentCombo) || 0;
+  if (currentCombo > save.maxCombo) {
+    save.maxCombo = currentCombo;
+  }
+  return writeSaveData(save);
+}
+
+export function saveLastLocation(loc) {
+  const save = loadSaveData();
+  save.lastLocation = loc ? { ...loc } : null;
+  return writeSaveData(save);
+}
+
+export function saveCityProgress(cityKey, elapsedSeconds) {
+  const save = loadSaveData();
+  save.cityElapsedSeconds[cityKey] = Math.max(0, Math.floor(Number(elapsedSeconds) || 0));
+  return writeSaveData(save);
+}
+
+export function saveRivalDifficulty(level) {
+  const save = loadSaveData();
+  save.rivalDifficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
+  return writeSaveData(save);
+}
+
+export function recordCityClear({
+  countryId,
+  cityKey,
+  allCityKeysInCountry,
+  score,
+  rank,
+  elapsedSeconds,
+  wonRivalFlag,
+}) {
+  const save = loadSaveData();
+  if (!save.unlockedCities.includes(cityKey)) save.unlockedCities.push(cityKey);
+  if (!save.clearedCities.includes(cityKey)) save.clearedCities.push(cityKey);
+  if (wonRivalFlag && !save.goldenFlagCities.includes(cityKey)) {
+    save.goldenFlagCities.push(cityKey);
   }
 
-  if (sessionScore > save.sessionBestScore) {
-    save.sessionBestScore = sessionScore;
+  const prevScore = Number(save.cityBestScores[cityKey]) || 0;
+  if (score > prevScore) save.cityBestScores[cityKey] = score;
+
+  const prevRank = save.cityBestRanks[cityKey];
+  if (!prevRank || (RANK_ORDER[rank] || 0) > (RANK_ORDER[prevRank] || 0)) {
+    save.cityBestRanks[cityKey] = rank;
+  }
+
+  const prevTime = save.cityBestTimes[cityKey];
+  if (typeof prevTime !== 'number' || elapsedSeconds < prevTime) {
+    save.cityBestTimes[cityKey] = elapsedSeconds;
+  }
+
+  const allCleared = allCityKeysInCountry.every((k) => save.clearedCities.includes(k));
+  if (allCleared && !save.clearedCountries.includes(countryId)) {
+    save.clearedCountries.push(countryId);
   }
 
   return writeSaveData(save);

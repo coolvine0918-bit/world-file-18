@@ -2,77 +2,244 @@
   "id": "asia_korea",
   "continent": "asia",
   "country": "대한민국",
-  "caseType": "hideout",
+  "flag": "🇰🇷",
+  "flagImage": "./assets/flags/kr.svg",
   "worldPos": { "x": 84.5, "y": 32.8 },
   "heroImage": "./assets/bg/asia_korea.webp",
-  "mapImage": "./assets/maps/asia_korea_map.webp",
-  "spawnPos": { "x": 0.5, "y": 0.52 },
-  "prompt": "도둑이 숨은 도시 거점을 찾아 돌입하라!",
-  "options": ["부산", "인천", "대구", "제주"],
-  "suspectPositions": [
-    { "x": 0.82, "y": 0.82 },
-    { "x": 0.18, "y": 0.22 },
-    { "x": 0.78, "y": 0.24 },
-    { "x": 0.20, "y": 0.84 }
-  ],
-  "answerIndex": 0,
-  "epilogue": "부산항 국제여객터미널 앞에서 도둑을 완벽히 검거했습니다!",
-  "learningPoint": "대한민국은 지방자치제를 운영하며, 부산은 남동 임해 공업과 해상 무역의 중심 항구 도시입니다.",
-  "quizzes": [
+  "mapImage": "./assets/maps/asia_korea_map.jpg",
+  "subtitle": "전통과 첨단이 공존하는 동아시아 반도 국가",
+  "cities": [
     {
-      "domain": "정치",
-      "poiName": "지방자치 청사",
-      "poiImage": "./assets/poi/korea_1.webp",
-      "poiCaption": "지역 주민이 뽑은 대표가 지역 행정을 처리하는 시청 청사와 시민 광장",
-      "mapPos": { "x": 0.34, "y": 0.32 },
-      "question": "대한민국에서 주민이 지역 대표를 뽑아 지역의 일을 스스로 처리하는 제도는?",
-      "choices": ["지방자치제", "절대왕정", "군사정권", "연방의회제"],
-      "answer": 0,
-      "hint": "특별자치도는 아님!"
+      "id": "seoul",
+      "name": "서울",
+      "region": "수도권",
+      "mapPos": { "x": 0.42, "y": 0.27 },
+      "streetViewImage": "./assets/streets/korea_seoul.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "대한민국 헌법에서 국가 권력을 국회(입법), 정부(행정), 법원(사법)으로 나누어 서로 견제하고 균형을 이루게 하는 원리는 무엇일까요?",
+        "choices": ["의원내각제", "삼권분립", "지방자치제", "대통령중임제"],
+        "answer": 1,
+        "explanation": "대한민국은 권력 남용을 막고 국민의 자유와 권리를 지키기 위해 입법부·행정부·사법부의 삼권분립을 채택하고 있습니다."
+      },
+      "treasures": [
+        {
+          "id": "korea_seoul_1",
+          "name": "경복궁",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.18, "y": 0.48 },
+          "photoImage": "./assets/treasures/korea_seoul_1.jpg",
+          "caption": "북악산을 등지고 남쪽을 바라보는 조선 왕조의 으뜸 궁궐(법궁)",
+          "quiz": {
+            "question": "조선 시대 한양(서울)에 경복궁을 세울 때 뒤에는 산이 있고 앞에는 물이 흐르는 명당을 고른 전통 지리 사상은?",
+            "choices": ["실학 사상", "중상주의", "풍수지리 사상", "자유방임주의"],
+            "answer": 2,
+            "explanation": "경복궁은 뒤에 북악산, 앞에 청계천과 한강이 흐르는 배산임수(풍수지리) 명당에 자리 잡았습니다."
+          }
+        },
+        {
+          "id": "korea_seoul_2",
+          "name": "N서울타워",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.50, "y": 0.34 },
+          "photoImage": "./assets/treasures/korea_seoul_2.jpg",
+          "caption": "남산 정상에 우뚝 서서 서울 분지 전경을 한눈에 내려다보는 전파탑이자 랜드마크",
+          "quiz": {
+            "question": "N서울타워에서 서울 시내를 내려다보면 사방이 산으로 둘러싸이고 가운데 한강이 흐르는 모습을 볼 수 있습니다. 이러한 서울의 지형은?",
+            "choices": ["해안 평야", "카르스트 지형", "화산 고원", "분지 지형"],
+            "answer": 3,
+            "explanation": "서울은 북한산·남산·관악산 등 주변이 산으로 둘러싸여 있고 가운데가 평평한 대표적인 분지 지형입니다."
+          }
+        },
+        {
+          "id": "korea_seoul_3",
+          "name": "김치",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/korea_seoul_3.jpg",
+          "caption": "사계절이 뚜렷한 한반도에서 겨울을 대비해 채소를 소금과 양념으로 발효시킨 대표 전통 음식",
+          "quiz": {
+            "question": "이웃과 함께 모여 겨울철 먹을 김치를 담그고 나누던 한국의 고유한 공동체 문화로서 유네스코 인류무형문화유산에 등재된 것은?",
+            "choices": ["김장 문화", "차례 문화", "다도 문화", "온돌 문화"],
+            "answer": 0,
+            "explanation": "한국의 '김장 문화'는 겨울을 나기 위해 가족과 이웃이 협력해 김치를 담그고 나누는 공동체 정신을 인정받아 2013년 유네스코 인류무형문화유산으로 등재되었습니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "지리·환경",
-      "poiName": "남해안 관측소",
-      "poiImage": "./assets/poi/korea_2.webp",
-      "poiCaption": "바다와 맞닿은 해안 지형과 항구 주변 해상 관측 구역",
-      "mapPos": { "x": 0.66, "y": 0.34 },
-      "question": "한반도에서 바다로 둘러싸여 있고 조수 간만의 차가 크거나 항구 개발에 유리한 지형은?",
-      "choices": ["내륙 분지", "해안 지형", "고원 지대", "만년설 산맥"],
-      "answer": 1,
-      "hint": "바다와 맞닿은 항구!"
+      "id": "gyeongju",
+      "name": "경주",
+      "region": "영남권",
+      "mapPos": { "x": 0.59, "y": 0.55 },
+      "streetViewImage": "./assets/streets/korea_gyeongju.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "경주 역사유적지구처럼 인류 전체가 함께 보존해야 할 뛰어난 보편적 가치를 지닌 유산을 지정·보호하는 국제기구는?",
+        "choices": ["국제통화기금(IMF)", "유네스코(UNESCO)", "세계무역기구(WTO)", "국제연합환경계획"],
+        "answer": 1,
+        "explanation": "유네스코(UNESCO)는 인류 공동의 소중한 문화유산과 자연유산을 세계유산으로 지정해 보존과 계승을 돕고 있습니다."
+      },
+      "treasures": [
+        {
+          "id": "korea_gyeongju_1",
+          "name": "불국사",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.45 },
+          "photoImage": "./assets/treasures/korea_gyeongju_1.jpg",
+          "caption": "통일신라 시대 불교 예술과 정교한 석축 기술이 어우러진 유네스코 세계문화유산",
+          "quiz": {
+            "question": "경주 불국사에 있는 다보탑과 석가탑처럼 신라 시대 건축에서 두드러지게 발달한 기술 분야는?",
+            "choices": ["벽돌 아치 공법", "유리 커튼월 공법", "석조 건축 기술", "철근 콘크리트 공법"],
+            "answer": 2,
+            "explanation": "신라는 화강암을 정교하게 다듬어 쌓는 석조 건축 기술이 매우 뛰어났으며, 불국사의 청운교·백운교와 석탑이 대표적입니다."
+          }
+        },
+        {
+          "id": "korea_gyeongju_2",
+          "name": "첨성대",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.54, "y": 0.48 },
+          "photoImage": "./assets/treasures/korea_gyeongju_2.jpg",
+          "caption": "신라 선덕여왕 때 세워진 동양에서 가장 오래된 현존 천문 관측대",
+          "quiz": {
+            "question": "신라 시대에 첨성대를 세워 하늘의 별과 해·달의 움직임을 관측한 가장 큰 실용적 목적은?",
+            "choices": ["어류 이동 경로 탐지", "광물 매장량 측정", "무선 통신 신호 중계", "농사 절기와 달력 예측"],
+            "answer": 3,
+            "explanation": "고대 농경 사회에서는 씨를 뿌리고 수확하는 시기를 정확히 아는 것이 매우 중요했기 때문에 천문 관측이 국가적으로 중시되었습니다."
+          }
+        },
+        {
+          "id": "korea_gyeongju_3",
+          "name": "황남빵",
+          "type": "특산물",
+          "streetPos": { "x": 0.83, "y": 0.64 },
+          "photoImage": "./assets/treasures/korea_gyeongju_3.jpg",
+          "caption": "얇은 밀가루 피 속에 팥앙금을 가득 채워 구워 낸 경주의 오랜 지역 대표 특산물",
+          "quiz": {
+            "question": "경주처럼 풍부한 역사 유적지와 황남빵 같은 지역 특산물이 결합해 지역 경제를 활성화하는 산업은?",
+            "choices": ["문화·관광 산업", "원양 어업", "중화학 조선업", "석탄 채굴업"],
+            "answer": 0,
+            "explanation": "역사·문화 자원과 지역 특산물은 관광객을 끌어들여 지역 일자리와 소득을 늘리는 문화·관광 산업의 핵심입니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "역사",
-      "poiName": "임시수도 기념관",
-      "poiImage": "./assets/poi/korea_3.webp",
-      "poiCaption": "6·25 전쟁 피란 시절의 흔적이 남아 있는 붉은 벽돌 언덕 기념관",
-      "mapPos": { "x": 0.36, "y": 0.70 },
-      "question": "1950년 6·25 전쟁 당시 대한민국 정부가 피란 내려가 임시수도로 삼았던 남쪽 항구 도시는?",
-      "choices": ["부산", "평양", "춘천", "강릉"],
-      "answer": 0,
-      "hint": "피란 임시수도였던 곳!"
+      "id": "busan",
+      "name": "부산",
+      "region": "남동 해안",
+      "mapPos": { "x": 0.57, "y": 0.72 },
+      "streetViewImage": "./assets/streets/korea_busan.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "자원이 부족한 대한민국이 원자재를 수입해 가공한 뒤 해외로 내다 팔아 경제 성장을 이룬 무역 중심 발전 전략은?",
+        "choices": ["자급자족 폐쇄 경제", "수출 주도 경제 성장", "유목 중심 경제", "농업 단일 경제"],
+        "answer": 1,
+        "explanation": "한국은 부산항 등 대규모 무역항을 바탕으로 원자재를 들여와 공산품을 수출하는 수출 주도형 경제로 빠르게 성장했습니다."
+      },
+      "treasures": [
+        {
+          "id": "korea_busan_1",
+          "name": "해운대 해수욕장",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.19, "y": 0.52 },
+          "photoImage": "./assets/treasures/korea_busan_1.jpg",
+          "caption": "넓은 백사장과 고층 빌딩 스카이라인이 어우러진 대한민국 대표 해양 관광지",
+          "quiz": {
+            "question": "부산이 대형 무역항이자 해운대 같은 해양 관광 도시로 발달할 수 있었던 지리적 이점은?",
+            "choices": ["모래사막의 내륙 입지", "빙하로 덮인 한랭 해안", "수심이 깊은 남동 해안", "해발 3,000m 고원 지형"],
+            "answer": 2,
+            "explanation": "부산은 수심이 깊고 겨울에도 바다가 얼지 않는 부동항 조건을 갖추어 해상 물류와 해양 관광이 모두 발달했습니다."
+          }
+        },
+        {
+          "id": "korea_busan_2",
+          "name": "감천문화마을",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.49, "y": 0.40 },
+          "photoImage": "./assets/treasures/korea_busan_2.jpg",
+          "caption": "산비탈 계단식 주거지에 벽화와 예술 공간이 더해져 되살아난 부산의 역사·문화 마을",
+          "quiz": {
+            "question": "6·25 전쟁 피란민들이 산비탈에 지었던 낡은 동네를 철거하지 않고 예술·관광 마을로 되살린 도시 정책을 무엇이라 할까요?",
+            "choices": ["신도시 간척", "산업 단지 이전", "농촌 이촌향도", "도시 재생"],
+            "answer": 3,
+            "explanation": "도시 재생은 오래된 지역의 역사와 공동체를 보존하면서 문화·환경을 개선해 지역에 새로운 활력을 불어넣는 사업입니다."
+          }
+        },
+        {
+          "id": "korea_busan_3",
+          "name": "부산 어묵",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.60 },
+          "photoImage": "./assets/treasures/korea_busan_3.jpg",
+          "caption": "신선한 생선 살을 갈아 빚어 튀기거나 쪄 낸 항구 도시 부산의 대표 수산 가공 특산물",
+          "quiz": {
+            "question": "부산에서 어묵과 같은 수산 가공 식품 산업이 일찍부터 발달한 가장 큰 자연·환경적 배경은?",
+            "choices": ["연근해 어류 공급이 쉬움", "열대 과일 농장이 넓음", "사막 오아시스가 많음", "대규모 양떼 목장이 많음"],
+            "answer": 0,
+            "explanation": "연근해 어업과 원양 어업의 기지인 부산은 신선한 생선 원료를 안정적으로 공급받을 수 있어 수산 가공업이 크게 발달했습니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "경제",
-      "poiName": "컨테이너 물류 부두",
-      "poiImage": "./assets/poi/korea_4.webp",
-      "poiCaption": "수출입 화물이 쉴 새 없이 오가는 대형 컨테이너 항만 터미널",
-      "mapPos": { "x": 0.68, "y": 0.68 },
-      "question": "한국 경제가 수출 중심으로 성장하는 데 핵심 역할을 하는 대량 화물 운송 수단은?",
-      "choices": ["사막 낙타 운송", "해상 컨테이너선", "내륙 운하 마차", "산악 케이블카"],
-      "answer": 1,
-      "hint": "국내 최대 컨테이너항!"
-    },
-    {
-      "domain": "사회문화",
-      "poiName": "해변 영화의 광장",
-      "poiImage": "./assets/poi/korea_5.webp",
-      "poiCaption": "전통과 현대 야경이 어우러져 지역 문화 축제가 열리는 도심 풍경",
-      "mapPos": { "x": 0.50, "y": 0.20 },
-      "question": "한국의 지역 문화 축제가 지역 사회에 주는 가장 큰 긍정적 효과는?",
-      "choices": ["지역 공동체 활력과 문화 교류", "모든 학교 수업 전면 중단", "해외 무역 완전 차단", "화폐 사용 전면 금지"],
-      "answer": 0,
-      "hint": "가을 국제영화제 개최!"
+      "id": "jeju",
+      "name": "제주",
+      "region": "제주권",
+      "mapPos": { "x": 0.35, "y": 0.87 },
+      "streetViewImage": "./assets/streets/korea_jeju.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "지역 주민이 직접 뽑은 지방의회와 지방자치단체장이 지역의 살림과 정책을 스스로 결정·처리하는 민주주의 제도는?",
+        "choices": ["중앙집권제", "지방자치제", "입헌군주제", "연방의회제"],
+        "answer": 1,
+        "explanation": "지방자치제는 '풀뿌리 민주주의'라고 불리며, 제주특별자치도는 지역 특성에 맞는 자치권을 폭넓게 인정받아 운영되고 있습니다."
+      },
+      "treasures": [
+        {
+          "id": "korea_jeju_1",
+          "name": "한라산",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.24, "y": 0.38 },
+          "photoImage": "./assets/treasures/korea_jeju_1.jpg",
+          "caption": "남한에서 가장 높은 산이자 정상에 백록담 화구호가 있는 제주의 상징 화산",
+          "quiz": {
+            "question": "한라산의 화산 활동으로 분출된 용암이 식어 만들어진 구멍이 송송 뚫린 검은색 암석은 무엇일까요?",
+            "choices": ["석회암", "대리석", "현무암", "화강암"],
+            "answer": 2,
+            "explanation": "제주도는 화산 활동으로 형성된 화산섬으로, 물이 잘 빠지는 현무암 지대가 넓게 분포해 있습니다."
+          }
+        },
+        {
+          "id": "korea_jeju_2",
+          "name": "돌하르방",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.56 },
+          "photoImage": "./assets/treasures/korea_jeju_2.jpg",
+          "caption": "제주 성문 앞에 세워져 마을을 지키고 안녕을 기원하던 현무암 석상",
+          "quiz": {
+            "question": "제주 사람들이 돌담, 맷돌, 돌하르방 등 생활 곳곳에 돌을 적극 활용한 가장 주된 자연환경적 이유는?",
+            "choices": ["나무가 자라지 않는 사막이라서", "지하에 금광이 넓게 퍼져서", "일 년 내내 만년설이 덮여서", "현무암이 많고 바람이 강해서"],
+            "answer": 3,
+            "explanation": "제주도는 바람이 거세고 화산암이 많아, 돌을 이용해 밭담과 집담을 쌓아 바람을 막는 독특한 돌 문화가 발달했습니다."
+          }
+        },
+        {
+          "id": "korea_jeju_3",
+          "name": "제주 감귤",
+          "type": "특산물",
+          "streetPos": { "x": 0.82, "y": 0.58 },
+          "photoImage": "./assets/treasures/korea_jeju_3.jpg",
+          "caption": "따뜻한 해양성 기후와 풍부한 일조량을 바탕으로 자라는 제주의 대표 농산물",
+          "quiz": {
+            "question": "제주도가 한반도 본토에 비해 겨울철에도 온난해 감귤 재배에 유리한 가장 큰 기후 요인은?",
+            "choices": ["따뜻한 난류와 바다의 영향", "적도 바로 위에 위치한 위도", "건조한 사막 모래바람 영향", "해발 고도가 높은 산악 지형"],
+            "answer": 0,
+            "explanation": "제주도는 저위도에 위치하고 주변에 따뜻한 난류가 흘러 겨울에도 비교적 온난하므로 감귤류 재배에 최적의 조건을 갖추고 있습니다."
+          }
+        }
+      ]
     }
   ]
 }

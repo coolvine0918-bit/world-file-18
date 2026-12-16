@@ -1,0 +1,244 @@
+{
+  "id": "europe_uk",
+  "continent": "europe",
+  "country": "영국",
+  "flagImage": "./assets/flags/gb.svg",
+  "worldPos": { "x": 46.2, "y": 21.8 },
+  "heroImage": "./assets/streets/uk_london.jpg",
+  "mapImage": "./assets/maps/europe_uk_map.jpg",
+  "subtitle": "산업혁명과 의회 민주주의의 발상지, 대서양의 섬나라",
+  "cities": [
+    {
+      "id": "london",
+      "name": "런던",
+      "region": "잉글랜드",
+      "mapPos": { "x": 0.67, "y": 0.78 },
+      "streetViewImage": "./assets/streets/uk_london.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "영국처럼 왕(군주)이 존재하지만 헌법과 의회가 실권을 갖고, 국왕은 상징적 역할을 수행하는 정치 체제는?",
+        "choices": ["절대군주제", "입헌군주제", "대통령제", "직접민주제"],
+        "answer": 1,
+        "explanation": "영국은 마그나 카르타와 권리장전을 거쳐 의회 중심 정치를 확립한 대표적인 입헌군주제(의원내각제) 국가입니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_uk_london_1",
+          "name": "빅벤(웨스트민스터 궁전)",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.40 },
+          "photoImage": "./assets/treasures/uk_london_1.jpg",
+          "caption": "템스강변 영국 국회의사당 북쪽 끝에 솟은 런던의 상징 시계탑(엘리자베스 타워)",
+          "quiz": {
+            "question": "빅벤이 붙어 있는 웨스트민스터 궁전(영국 의사당)이 세계 정치사에서 '의회의 어머니'라 불리는 이유는?",
+            "choices": ["왕이 모든 세금을 직접 걷어서", "시민 투표를 전면 금지해서", "근대 의회 민주주의의 발상지", "모든 법률을 군대가 제정해서"],
+            "answer": 2,
+            "explanation": "영국 의회는 왕의 권력을 제한하고 국민의 대표가 법을 만들고 세금을 승인하는 근대 의회 정치의 모범을 세웠습니다."
+          }
+        },
+        {
+          "id": "europe_uk_london_2",
+          "name": "타워 브리지",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.48 },
+          "photoImage": "./assets/treasures/uk_london_2.jpg",
+          "caption": "큰 배가 지나갈 때 다리 상판이 양쪽으로 들려 올라가는 템스강의 대표 도개교",
+          "quiz": {
+            "question": "런던 타워 브리지가 다리 가운데가 열리도록 설계된 가장 큰 경제·교통적 이유는?",
+            "choices": ["여름철 바람이 잘 통하게 하려", "눈이 쌓이면 아래로 털어내려", "기차가 하늘로 점프하게 하려고", "큰 무역선이 강 안쪽으로 진입"],
+            "answer": 3,
+            "explanation": "런던은 템스강 하구를 따라 내륙까지 대형 상선이 드나드는 무역항이었기 때문에, 배와 차량 통행을 모두 허용하는 도개교가 필요했습니다."
+          }
+        },
+        {
+          "id": "europe_uk_london_3",
+          "name": "피시 앤 칩스",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.62 },
+          "photoImage": "./assets/treasures/uk_london_3.jpg",
+          "caption": "바삭하게 튀긴 흰살생선(대구 등)과 감자튀김이 어우러진 영국의 대표 서민 음식",
+          "quiz": {
+            "question": "산업혁명 시기 영국 노동자들에게 피시 앤 칩스가 빠르고 든든한 한 끼로 사랑받은 배경은?",
+            "choices": ["풍부한 어획량과 철도 유통 발달", "열대 바나나 농장이 넓어서", "국토 전체가 사막 지대라서", "생선 요리가 왕실 전용이라서"],
+            "answer": 0,
+            "explanation": "증기선과 철도가 발달하면서 북해의 신선한 대구와 감자가 도시 공업지대로 빠르게 공급되어 노동자들의 대표 음식이 되었습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "edinburgh",
+      "name": "에든버러",
+      "region": "스코틀랜드",
+      "mapPos": { "x": 0.46, "y": 0.40 },
+      "streetViewImage": "./assets/streets/uk_edinburgh.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "영국(그레이트브리튼 및 북아일랜드 연합왕국)을 이루는 네 지역 중 독자적인 자치 의회와 전통 문화를 지닌 북부 지역은?",
+        "choices": ["바이에른", "스코틀랜드", "카탈루냐", "토스카나"],
+        "answer": 1,
+        "explanation": "영국은 잉글랜드·스코틀랜드·웨일스·북아일랜드 4개 구성국이 결합한 연합왕국으로, 스코틀랜드는 고유한 전통과 자치 의회를 보유하고 있습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_uk_edinburgh_1",
+          "name": "에든버러 성",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.20, "y": 0.38 },
+          "photoImage": "./assets/treasures/uk_edinburgh_1.jpg",
+          "caption": "거대한 화산암 절벽(캐슬 록) 꼭대기에 우뚝 세워진 스코틀랜드 역사의 요새",
+          "quiz": {
+            "question": "에든버러 성이 평지가 아닌 가파른 현무암 절벽(화산암) 위에 세워진 가장 큰 지리적 이점은?",
+            "choices": ["사막 모래폭풍을 피하기 위해", "지하 온천수를 퍼 올리기 위해", "외부의 적 침입을 방어하기 유리", "항구에서 배를 바로 대려고"],
+            "answer": 2,
+            "explanation": "사방이 깎아지른 듯한 화산암 언덕(캐슬 록)은 적은 병력으로도 성을 지키기 쉬운 천연 요새 입지였습니다."
+          }
+        },
+        {
+          "id": "europe_uk_edinburgh_2",
+          "name": "로열 마일",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.51, "y": 0.48 },
+          "photoImage": "./assets/treasures/uk_edinburgh_2.jpg",
+          "caption": "에든버러 성에서 홀리루드 궁전까지 이어지며 세계 최대 예술 축제가 열리는 역사 거리",
+          "quiz": {
+            "question": "매년 8월 에든버러 로열 마일 일대에서 열리는 국제 예술 축제가 도시 발전에 기여하는 역할은?",
+            "choices": ["모든 학교의 영구 폐쇄", "외국인 방문 전면 금지", "전통 건축물 철거 추진", "세계적 문화 교류와 관광 수익"],
+            "answer": 3,
+            "explanation": "에든버러 페스티벌은 연극·음악·코미디 등 전 세계 예술가와 관람객을 끌어들이는 대표적인 문화 관광 성공 사례입니다."
+          }
+        },
+        {
+          "id": "europe_uk_edinburgh_3",
+          "name": "스코틀랜드 타탄 체크(양모)",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/uk_edinburgh_3.jpg",
+          "caption": "가문과 지역을 상징하는 고유한 격자무늬로 짠 스코틀랜드의 따뜻한 전통 양모 직물",
+          "quiz": {
+            "question": "스코틀랜드에서 두껍고 따뜻한 양모(울) 직물과 모직물 산업이 일찍부터 발달한 자연환경적 배경은?",
+            "choices": ["서늘하고 습한 기후와 목양업", "덥고 건조한 사막 기후", "일 년 내내 비가 내리는 정글", "양을 키울 수 없는 늪지대"],
+            "answer": 0,
+            "explanation": "서늘하고 바람이 강한 스코틀랜드의 고원(하이랜드) 지대는 양을 기르기에 알맞아 질 좋은 양모와 타탄 직물 문화가 발달했습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "oxford",
+      "name": "옥스퍼드",
+      "region": "잉글랜드 중남부",
+      "mapPos": { "x": 0.53, "y": 0.77 },
+      "streetViewImage": "./assets/streets/uk_oxford.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "오늘날 영국 경제가 과거 석탄·제철 중심의 제조업에서 벗어나 세계 최고 수준의 경쟁력을 보이는 중심 산업 분야는?",
+        "choices": ["원시 수렵·채집업", "금융·교육·첨단 서비스업", "열대 고무 채취업", "대규모 사막 유목업"],
+        "answer": 1,
+        "explanation": "영국은 런던 금융 중심지와 옥스퍼드·케임브리지 등의 대학 연구 역량을 바탕으로 금융·교육·바이오 등 고부가가치 서비스업이 발달했습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_uk_oxford_1",
+          "name": "래드클리프 카메라",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.42 },
+          "photoImage": "./assets/treasures/uk_oxford_1.jpg",
+          "caption": "옥스퍼드 대학교 보들리안 도서관의 상징인 웅장한 원형 돔 건축물",
+          "quiz": {
+            "question": "12세기부터 이어진 옥스퍼드 대학교가 오늘날에도 지역 사회와 경제에서 수행하는 핵심 기능은?",
+            "choices": ["대형 석탄 광산 운영", "대규모 원양 어선단 파견", "학문 연구와 첨단 기술 혁신", "중화학 제철소 단지 관리"],
+            "answer": 2,
+            "explanation": "옥스퍼드 대학은 인문학뿐만 아니라 바이오·인공지능 등 첨단 과학 연구와 스타트업 창업을 이끄는 지식 경제의 거점입니다."
+          }
+        },
+        {
+          "id": "europe_uk_oxford_2",
+          "name": "크라이스트 처치 칼리지",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.48 },
+          "photoImage": "./assets/treasures/uk_oxford_2.jpg",
+          "caption": "수백 년 역사의 고딕 양식 회랑과 식당을 보존해 학문과 영화의 무대가 된 칼리지",
+          "quiz": {
+            "question": "옥스퍼드가 수많은 역사적 칼리지 건물을 보존하면서도 세계적인 교육 도시로 유지되는 이유로 알맞은 것은?",
+            "choices": ["외국인 유학생 입학 금지", "전기와 인터넷 사용 금지", "역사 건물을 모두 철거해서", "전통 유산 보존과 교육의 조화"],
+            "answer": 3,
+            "explanation": "옥스퍼드는 수백 년 된 칼리지 건축 유산을 소중히 보존하면서도 현대적인 교육·연구 활동을 이어가며 도시의 정체성을 지키고 있습니다."
+          }
+        },
+        {
+          "id": "europe_uk_oxford_3",
+          "name": "영국식 애프터눈 티",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/uk_oxford_3.jpg",
+          "caption": "따뜻한 홍차와 스콘·샌드위치를 함께 즐기는 영국의 대표적인 차 문화",
+          "quiz": {
+            "question": "차나무가 거의 자라지 않는 영국에서 홍차(블랙티) 마시는 문화가 국민 생활 깊숙이 퍼진 역사적 배경은?",
+            "choices": ["대항해 시대 해상 무역과 교류", "영국 내 차나무 대량 재배", "물 대신 차만 마시는 법률 제정", "기후가 아열대 우림으로 변함"],
+            "answer": 0,
+            "explanation": "영국은 해상 무역을 통해 아시아(중국·인도)로부터 홍차를 대량 수입하게 되면서 독특한 애프터눈 티 문화가 정착했습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "liverpool",
+      "name": "리버풀",
+      "region": "잉글랜드 북서부",
+      "mapPos": { "x": 0.44, "y": 0.61 },
+      "streetViewImage": "./assets/streets/uk_liverpool.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "18세기 세계 최초로 영국에서 시작되어 증기기관과 방적기의 발명으로 인류 생활을 바꾼 대변혁은?",
+        "choices": ["르네상스 운동", "산업 혁명", "신항로 개척", "종교 개혁"],
+        "answer": 1,
+        "explanation": "풍부한 석탄·철광석과 식민지 시장을 바탕으로 영국에서 시작된 산업 혁명은 리버풀과 맨체스터 같은 공업·항구 도시를 급성장시켰습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_uk_liverpool_1",
+          "name": "로열 앨버트 독",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.46 },
+          "photoImage": "./assets/treasures/uk_liverpool_1.jpg",
+          "caption": "19세기 산업혁명기 붉은 벽돌 창고들이 문화·박물관 단지로 되살아난 리버풀의 부두",
+          "quiz": {
+            "question": "쇠퇴하던 옛 산업 항구 창고(앨버트 독)를 철거하지 않고 미술관·상점으로 바꾼 리버풀의 도시 전략은?",
+            "choices": ["중화학 공업 재개", "부두 전체 매립 후 폐쇄", "문화 기반 도시 재생", "도시 주민 전원 이주"],
+            "answer": 2,
+            "explanation": "리버풀은 산업혁명 시대의 항만 유산을 박물관과 문화 공간으로 재탄생시키는 도시 재생을 통해 관광 도시로 거듭났습니다."
+          }
+        },
+        {
+          "id": "europe_uk_liverpool_2",
+          "name": "비틀즈 거리(매튜 스트리트)",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.51, "y": 0.46 },
+          "photoImage": "./assets/treasures/uk_liverpool_2.jpg",
+          "caption": "전설적인 록 밴드 비틀즈가 탄생해 세계 대중음악의 역사를 바꾼 리버풀의 음악 거리",
+          "quiz": {
+            "question": "리버풀 출신 비틀즈처럼 대중음악과 스포츠(프리미어리그) 같은 문화 콘텐츠가 영국에 주는 가치는?",
+            "choices": ["모든 제조업 공장 가동 중단", "국내 인터넷 접속 차단", "전통 건축물의 강제 철거", "국가 브랜드와 문화 산업 수익"],
+            "answer": 3,
+            "explanation": "대중음악·영화·스포츠 같은 문화 산업은 전 세계인의 공감을 얻어 막대한 관광·콘텐츠 수익과 국가 이미지를 높여 줍니다."
+          }
+        },
+        {
+          "id": "europe_uk_liverpool_3",
+          "name": "스카우스 스튜",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.62 },
+          "photoImage": "./assets/treasures/uk_liverpool_3.jpg",
+          "caption": "항구 선원과 노동자들이 감자·양파·고기를 뭉근히 끓여 먹던 리버풀의 소박한 전통 스튜",
+          "quiz": {
+            "question": "항구 도시 리버풀에서 여러 나라 선원들이 먹던 스튜가 지역 대표 음식(스카우스)으로 자리 잡은 이유는?",
+            "choices": ["해상 교류로 다양한 식문화 유입", "육지 농산물이 전혀 없어서", "왕실 궁중 요리만 허용되어서", "항구에서 불 사용이 금지되어서"],
+            "answer": 0,
+            "explanation": "대서양을 오가는 선원들이 모이던 리버풀 항구에서는 북유럽 선원들의 스튜 조리법이 전해져 지역 고유의 음식으로 정착했습니다."
+          }
+        }
+      ]
+    }
+  ]
+}

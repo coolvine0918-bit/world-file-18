@@ -3,62 +3,62 @@
     {
       "id": "asia",
       "name": "아시아",
-      "subtitle": "동아시아 3개국 사건 파일",
+      "subtitle": "대한민국 · 일본 · 중국 (12개 도시 · 36개 보물)",
       "emoji": "🌏",
       "available": true,
       "worldPos": { "x": 75, "y": 31 },
-      "zoom": { "x": 82, "y": 33.5, "scale": 3.0 },
+      "zoom": { "x": 81.5, "y": 34, "scale": 2.35 },
       "countries": ["asia_korea", "asia_china", "asia_japan"]
     },
     {
       "id": "europe",
       "name": "유럽",
-      "subtitle": "2단계 확장 예정",
+      "subtitle": "프랑스 · 이탈리아 · 영국 (12개 도시 · 36개 보물)",
       "emoji": "🏰",
-      "available": false,
+      "available": true,
       "worldPos": { "x": 52, "y": 24 },
-      "zoom": { "x": 52, "y": 24, "scale": 2.8 },
-      "countries": ["europe_italy", "europe_france", "europe_norway"]
+      "zoom": { "x": 50, "y": 25, "scale": 2.4 },
+      "countries": ["europe_france", "europe_italy", "europe_uk"]
     },
     {
       "id": "africa",
       "name": "아프리카",
-      "subtitle": "2단계 확장 예정",
+      "subtitle": "이집트 · 케냐 · 모로코 (12개 도시 · 36개 보물)",
       "emoji": "🦁",
-      "available": false,
+      "available": true,
       "worldPos": { "x": 53, "y": 50 },
-      "zoom": { "x": 53, "y": 50, "scale": 2.5 },
+      "zoom": { "x": 52, "y": 48, "scale": 2.25 },
       "countries": ["africa_egypt", "africa_kenya", "africa_morocco"]
     },
     {
       "id": "north_america",
       "name": "북아메리카",
-      "subtitle": "2단계 확장 예정",
+      "subtitle": "미국 · 캐나다 · 멕시코 (12개 도시 · 36개 보물)",
       "emoji": "🗽",
-      "available": false,
+      "available": true,
       "worldPos": { "x": 20, "y": 27 },
-      "zoom": { "x": 20, "y": 27, "scale": 2.5 },
-      "countries": ["north_america_usa", "north_america_panama", "north_america_cuba"]
+      "zoom": { "x": 22, "y": 30, "scale": 2.2 },
+      "countries": ["north_america_usa", "north_america_canada", "north_america_mexico"]
     },
     {
       "id": "south_america",
       "name": "남아메리카",
-      "subtitle": "2단계 확장 예정",
+      "subtitle": "브라질 · 페루 · 아르헨티나 (12개 도시 · 36개 보물)",
       "emoji": "🦜",
-      "available": false,
+      "available": true,
       "worldPos": { "x": 30, "y": 60 },
-      "zoom": { "x": 30, "y": 60, "scale": 2.5 },
-      "countries": ["south_america_peru", "south_america_colombia", "south_america_brazil"]
+      "zoom": { "x": 31, "y": 64, "scale": 2.2 },
+      "countries": ["south_america_brazil", "south_america_peru", "south_america_argentina"]
     },
     {
       "id": "oceania",
       "name": "오세아니아",
-      "subtitle": "2단계 확장 예정",
+      "subtitle": "호주 · 뉴질랜드 · 피지 (12개 도시 · 36개 보물)",
       "emoji": "🦘",
-      "available": false,
+      "available": true,
       "worldPos": { "x": 86, "y": 68 },
-      "zoom": { "x": 86, "y": 68, "scale": 2.8 },
-      "countries": ["oceania_australia", "oceania_palau", "oceania_fiji"]
+      "zoom": { "x": 85, "y": 68, "scale": 2.4 },
+      "countries": ["oceania_australia", "oceania_newzealand", "oceania_fiji"]
     }
   ]
 }

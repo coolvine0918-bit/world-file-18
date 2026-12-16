@@ -1,8 +1,11 @@
-import { loadCaseTypes, loadContinents, loadCountry, preloadImages } from './dataLoader.js';
+import { loadContinents, loadCountry, preloadImages } from './dataLoader.js';
 import { gameState, VIEWS } from './gameState.js';
 import { renderWorldMapView } from '../ui/worldMapView.js';
-import { renderCaseView } from '../ui/caseView.js';
-import { renderCaseResultView, renderSummaryView } from '../ui/resultCardView.js';
+import { renderCountryMapView } from '../ui/countryMapView.js';
+import { renderCityStreetView } from '../ui/cityStreetView.js';
+import { renderPassportView } from '../ui/passportView.js';
+import { renderCelebrationPopup } from '../ui/celebrationPopup.js';
+import { sound } from './sound.js';
 
 const appRoot = document.getElementById('app');
 const bgLayer = document.getElementById('bg-layer');
@@ -17,11 +20,13 @@ export function showToast(message) {
   setTimeout(() => {
     el.classList.add('fade-out');
     setTimeout(() => el.remove(), 260);
-  }, 2400);
+  }, 2800);
 }
 
+gameState.setToastCallback(showToast);
+
 function setBackground(imageUrl) {
-  const target = imageUrl || './assets/bg/world_map.webp';
+  const target = imageUrl || './assets/bg/world_satellite.webp';
   if (bgLayer.dataset.src !== target) {
     bgLayer.dataset.src = target;
     bgLayer.style.backgroundImage = `url('${target}')`;
@@ -29,31 +34,47 @@ function setBackground(imageUrl) {
 }
 
 function render(state) {
-  if (state.view !== VIEWS.CASE) {
-    modalRoot.innerHTML = '';
-  }
-
   switch (state.view) {
     case VIEWS.CONTINENT:
-    case VIEWS.COUNTRY:
+    case VIEWS.COUNTRY_SELECT:
+      modalRoot.innerHTML = '';
       setBackground('./assets/bg/world_satellite.webp');
       renderWorldMapView(appRoot, state);
       break;
-    case VIEWS.CASE:
-      setBackground(state.activeCase?.data?.heroImage);
-      renderCaseView(appRoot, modalRoot, state);
+    case VIEWS.COUNTRY_MAP:
+      setBackground(state.activeCountry?.data?.heroImage || './assets/bg/world_satellite.webp');
+      renderCountryMapView(appRoot, modalRoot, state);
       break;
-    case VIEWS.RESULT:
-      setBackground(state.lastResult?.countryData?.heroImage);
-      renderCaseResultView(appRoot, state);
+    case VIEWS.CITY_STREET:
+      setBackground(state.activeCountry?.data?.heroImage || './assets/bg/world_satellite.webp');
+      renderCityStreetView(appRoot, modalRoot, state);
       break;
-    case VIEWS.SUMMARY:
+    case VIEWS.PASSPORT:
+      modalRoot.innerHTML = '';
       setBackground('./assets/bg/world_map.webp');
-      renderSummaryView(appRoot, state);
+      renderPassportView(appRoot, state);
       break;
     default:
-      setBackground('./assets/bg/world_map.webp');
-      renderContinentView(appRoot, state);
+      modalRoot.innerHTML = '';
+      setBackground('./assets/bg/world_satellite.webp');
+      renderWorldMapView(appRoot, state);
+  }
+
+  if (state.pendingPopup) {
+    renderCelebrationPopup(modalRoot, state);
+  }
+
+  const activeContinentId =
+    state.view === VIEWS.COUNTRY_MAP || state.view === VIEWS.CITY_STREET
+      ? state.activeCountry?.data?.continent || state.selectedContinentId
+      : state.view === VIEWS.COUNTRY_SELECT
+        ? state.selectedContinentId
+        : null;
+
+  if (activeContinentId) {
+    sound.playContinentBgm(activeContinentId);
+  } else {
+    sound.stopBgm();
   }
 }
 
@@ -61,8 +82,8 @@ async function handleHashRoute() {
   const hash = window.location.hash || '#continent';
   const continents = gameState.state.continents;
 
-  if (hash.startsWith('#country/')) {
-    const cid = hash.replace('#country/', '');
+  if (hash.startsWith('#continent/')) {
+    const cid = hash.replace('#continent/', '');
     const found = continents.find((c) => c.id === cid && c.available);
     if (found) {
       gameState.goToCountrySelect(cid);
@@ -70,19 +91,19 @@ async function handleHashRoute() {
     }
   }
 
-  if (hash.startsWith('#case/')) {
-    const countryId = hash.replace('#case/', '');
+  if (hash.startsWith('#country/')) {
+    const countryId = hash.replace('#country/', '');
     try {
       const data = await loadCountry(countryId);
-      gameState.startCase(data);
+      gameState.enterCountryMap(data);
       return;
     } catch {
       // 유효하지 않은 국가 해시인 경우 대륙 선택으로 복귀
     }
   }
 
-  if (hash === '#summary') {
-    gameState.goToSummary();
+  if (hash === '#passport') {
+    gameState.goToPassport();
     return;
   }
 
@@ -91,32 +112,26 @@ async function handleHashRoute() {
 
 async function bootstrap() {
   try {
-    const [continents, caseTypes] = await Promise.all([loadContinents(), loadCaseTypes()]);
-    gameState.setStaticData(continents, caseTypes);
-    preloadImages([
-      './assets/bg/world_satellite.webp',
-      './assets/cases/hideout.webp',
-      './assets/cases/fake.webp',
-      './assets/cases/sender.webp',
-    ]);
+    const continents = await loadContinents();
+    gameState.setStaticData(continents);
+    preloadImages(['./assets/bg/world_satellite.webp', './assets/bg/world_map.webp']);
 
     gameState.subscribe(render);
     window.addEventListener('hashchange', () => {
-      // 이미 해당 뷰에 있는 경우 중복 전환 방지
       const currentHash = window.location.hash || '#continent';
       if (currentHash === '#continent' && gameState.state.view === VIEWS.CONTINENT) return;
-      if (currentHash === '#summary' && gameState.state.view === VIEWS.SUMMARY) return;
+      if (currentHash === '#passport' && gameState.state.view === VIEWS.PASSPORT) return;
       if (
-        currentHash.startsWith('#country/') &&
-        gameState.state.view === VIEWS.COUNTRY &&
-        currentHash === `#country/${gameState.state.selectedContinentId}`
+        currentHash.startsWith('#continent/') &&
+        gameState.state.view === VIEWS.COUNTRY_SELECT &&
+        currentHash === `#continent/${gameState.state.selectedContinentId}`
       ) {
         return;
       }
       if (
-        currentHash.startsWith('#case/') &&
-        gameState.state.view === VIEWS.CASE &&
-        currentHash === `#case/${gameState.state.activeCase?.data?.id}`
+        currentHash.startsWith('#country/') &&
+        (gameState.state.view === VIEWS.COUNTRY_MAP || gameState.state.view === VIEWS.CITY_STREET) &&
+        currentHash === `#country/${gameState.state.activeCountry?.data?.id}`
       ) {
         return;
       }

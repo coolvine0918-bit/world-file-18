@@ -1,29 +1,113 @@
-import { TIME_LIMIT_SECONDS, calculateCaseScore, getQuizPoints } from './scoring.js';
-import { loadSaveData, recordCaseOutcome, resetSaveData } from './storage.js';
+import {
+  calculateCityClearBreakdown,
+  calculateContinentGrade,
+  calculateCountryGrade,
+  calculateTreasurePoints,
+  calculateWorldFinalGrade,
+  getEntryKeyReward,
+} from './scoring.js';
+import { preloadImages, loadCountry } from './dataLoader.js';
+import { RivalEngine } from './rivalEngine.js';
+import {
+  loadSaveData,
+  recordCityClear,
+  recordCityUnlocked,
+  recordTreasureFound,
+  resetSaveData,
+  saveCityProgress,
+  saveLastLocation,
+  saveRivalDifficulty,
+} from './storage.js';
 import { sound } from './sound.js';
 
 export const VIEWS = {
   CONTINENT: 'CONTINENT_SELECT',
-  COUNTRY: 'COUNTRY_SELECT',
-  CASE: 'INVESTIGATION',
-  RESULT: 'CASE_RESULT',
-  SUMMARY: 'SUMMARY',
+  COUNTRY_SELECT: 'COUNTRY_SELECT',
+  COUNTRY_MAP: 'COUNTRY_MAP',
+  CITY_STREET: 'CITY_STREET',
+  PASSPORT: 'PASSPORT',
 };
+
+export function makeCityKey(countryId, cityId) {
+  return `${countryId}:${cityId}`;
+}
+
+function updateRivalLiveDom(snapshot) {
+  if (!snapshot) return;
+  const secText = snapshot.isFinished
+    ? '완주!'
+    : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
+  const pct = `${Math.round((snapshot.stepProgress || 0) * 100)}%`;
+
+  const cdEl = document.getElementById('rival-countdown-text');
+  if (cdEl) cdEl.textContent = secText;
+
+  const gaugeEl = document.getElementById('rival-live-gauge');
+  if (gaugeEl) gaugeEl.style.width = pct;
+
+  const streetCdEl = document.getElementById('street-rival-countdown');
+  if (streetCdEl) {
+    streetCdEl.textContent = snapshot.isFinished
+      ? '🏁 완주'
+      : `${snapshot.rivalCurrentCityName || ''} · ${snapshot.secondsUntilNextTreasure}초`;
+  }
+
+  const streetGaugeEl = document.getElementById('street-rival-gauge');
+  if (streetGaugeEl) streetGaugeEl.style.width = pct;
+
+  const modalStatusEl = document.getElementById('modal-rival-status');
+  if (modalStatusEl) {
+    modalStatusEl.textContent = snapshot.isFinished
+      ? `🏁 제트 완주 (${snapshot.rivalTotalTreasures}/12)`
+      : `🤖 제트 [${snapshot.rivalCurrentCityName}] 탐색중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
+  }
+
+  const modalGaugeEl = document.getElementById('modal-rival-gauge');
+  if (modalGaugeEl) modalGaugeEl.style.width = pct;
+}
 
 class GameStateManager {
   constructor() {
     this.listeners = new Set();
-    this.timerId = null;
+    this.cityTimerId = null;
+    this.rivalEngine = null;
+    this.toastCallback = null;
+    this.justCompletedCountryId = null;
+    this.justCompletedContinentId = null;
+    this.justCompletedWorld = false;
+    const initialSave = loadSaveData();
     this.state = {
       view: VIEWS.CONTINENT,
       continents: [],
-      caseTypes: {},
-      save: loadSaveData(),
-      sessionScore: 0,
+      save: initialSave,
       selectedContinentId: null,
-      activeCase: null,
-      lastResult: null,
+      activeCountry: null,
+      activeCityId: null,
+      rivalDifficulty: initialSave.rivalDifficulty || 'normal',
+      rivalSnapshot: null,
+      combo: initialSave.currentCombo || 0,
+      maxSessionCombo: initialSave.maxCombo || 0,
+      pendingPopup: null,
     };
+
+    const persistOnLeave = () => {
+      const ac = this.state.activeCountry;
+      const cid = this.state.activeCityId;
+      if (ac && cid && this.state.view === VIEWS.CITY_STREET) {
+        const sess = ac.citySessions[cid];
+        if (sess && !sess.clearResult) {
+          this.state.save = saveCityProgress(makeCityKey(ac.data.id, cid), sess.elapsedSeconds);
+        }
+      }
+    };
+    window.addEventListener('pagehide', persistOnLeave);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistOnLeave();
+    });
+  }
+
+  setToastCallback(fn) {
+    this.toastCallback = fn;
   }
 
   subscribe(fn) {
@@ -37,16 +121,23 @@ class GameStateManager {
     }
   }
 
-  setStaticData(continents, caseTypes) {
+  setStaticData(continents) {
     this.state.continents = continents;
-    this.state.caseTypes = caseTypes;
   }
 
-  clearTimer() {
-    if (this.timerId !== null) {
-      clearInterval(this.timerId);
-      this.timerId = null;
+  clearCityTimer() {
+    if (this.cityTimerId !== null) {
+      clearInterval(this.cityTimerId);
+      this.cityTimerId = null;
     }
+  }
+
+  stopRival() {
+    if (this.rivalEngine) {
+      this.rivalEngine.stop();
+      this.rivalEngine = null;
+    }
+    this.state.rivalSnapshot = null;
   }
 
   navigateHash(hash) {
@@ -56,199 +147,542 @@ class GameStateManager {
   }
 
   goToContinents() {
-    this.clearTimer();
+    this.clearCityTimer();
+    this.stopRival();
     this.state.view = VIEWS.CONTINENT;
-    this.state.activeCase = null;
+    this.state.activeCountry = null;
+    this.state.activeCityId = null;
     this.navigateHash('#continent');
     this.notify();
   }
 
   goToCountrySelect(continentId) {
-    this.clearTimer();
+    this.clearCityTimer();
+    this.stopRival();
     this.state.selectedContinentId = continentId;
-    this.state.view = VIEWS.COUNTRY;
-    this.state.activeCase = null;
-    this.navigateHash(`#country/${continentId}`);
+    this.state.view = VIEWS.COUNTRY_SELECT;
+    this.state.activeCountry = null;
+    this.state.activeCityId = null;
+    this.navigateHash(`#continent/${continentId}`);
     this.notify();
   }
 
-  goToSummary() {
-    this.clearTimer();
+  goToPassport() {
+    this.clearCityTimer();
+    this.stopRival();
     this.state.save = loadSaveData();
-    this.state.view = VIEWS.SUMMARY;
-    this.navigateHash('#summary');
+    this.state.view = VIEWS.PASSPORT;
+    this.navigateHash('#passport');
     this.notify();
   }
 
-  startCase(countryData) {
-    this.clearTimer();
+  enterCountryMap(countryData) {
+    this.clearCityTimer();
+    this.stopRival();
+    preloadImages([
+      countryData.mapImage,
+      ...countryData.cities.map((c) => c.streetViewImage),
+      ...countryData.cities.flatMap((c) => c.treasures.map((t) => t.photoImage)),
+    ]);
+    const save = loadSaveData();
+    this.state.save = save;
     this.state.selectedContinentId = countryData.continent;
-    this.state.view = VIEWS.CASE;
-    this.state.activeCase = {
+    this.state.view = VIEWS.COUNTRY_MAP;
+    this.state.activeCityId = null;
+
+    const citySessions = {};
+    countryData.cities.forEach((city) => {
+      const key = makeCityKey(countryData.id, city.id);
+      const isUnlocked = save.unlockedCities.includes(key);
+      const isCleared = save.clearedCities.includes(key);
+      const savedReward = save.cityEntryRewards?.[key];
+      const savedElapsed = !isCleared ? Number(save.cityElapsedSeconds?.[key]) || 0 : 0;
+      citySessions[city.id] = {
+        cityId: city.id,
+        unlocked: isUnlocked,
+        cleared: isCleared,
+        entryReward:
+          savedReward ||
+          (isUnlocked ? { keyType: 'silver', label: '해금 완료', icon: '🔓', points: 200 } : null),
+        entryQuizState: {
+          status: isUnlocked ? 'solved' : 'pending', // 'pending' | 'solved' | 'failed'
+          attemptsUsed: 0,
+          wrongChoices: [],
+        },
+        treasureStates: Object.fromEntries(
+          city.treasures.map((tr) => {
+            const alreadyFound = save.foundTreasures.includes(tr.id);
+            const savedPts = Number(save.treasurePoints?.[tr.id]);
+            return [
+              tr.id,
+              {
+                status: alreadyFound ? 'solved' : 'pending',
+                wrongChoices: [],
+                attemptsUsed: 0,
+                points: alreadyFound ? (savedPts > 0 ? savedPts : 200) : 0,
+              },
+            ];
+          })
+        ),
+        elapsedSeconds: savedElapsed,
+        clearResult: null,
+      };
+    });
+
+    this.state.save = saveLastLocation({
+      continentId: countryData.continent,
+      countryId: countryData.id,
+      countryName: countryData.country,
+      cityId: null,
+      cityName: null,
+      view: VIEWS.COUNTRY_MAP,
+    });
+
+    this.state.activeCountry = {
       data: countryData,
-      timeLeft: TIME_LIMIT_SECONDS,
-      elapsedSeconds: 0,
-      selectedSuspectIndex: null,
-      eliminatedSuspects: [false, false, false, false],
-      openQuizIndex: null,
-      quizStates: countryData.quizzes.map(() => ({
-        status: 'pending', // 'pending' | 'solved' | 'failed'
-        attemptsUsed: 0,
-        wrongChoices: [],
-        points: 0,
-        clueUnlocked: false,
-      })),
+      openEntryCityId: null,
+      openTreasureId: null,
+      citySessions,
     };
-    this.navigateHash(`#case/${countryData.id}`);
+
+    const cityNames = Object.fromEntries(countryData.cities.map((c) => [c.id, c.name]));
+
+    this.rivalEngine = new RivalEngine({
+      cityIds: countryData.cities.map((c) => c.id),
+      cityNames,
+      difficulty: this.state.rivalDifficulty,
+      isCityClearedByPlayer: (cityId) => {
+        const sess = this.state.activeCountry?.citySessions?.[cityId];
+        return Boolean(sess?.cleared);
+      },
+      onTick: (snapshot) => {
+        this.state.rivalSnapshot = snapshot;
+        updateRivalLiveDom(snapshot);
+      },
+      onUpdate: (snapshot) => {
+        this.state.rivalSnapshot = snapshot;
+        this.notify();
+      },
+      onAction: (message) => {
+        this.toastCallback?.(message);
+      },
+      onCityClaimed: (cityId) => {
+        const city = countryData.cities.find((c) => c.id === cityId);
+        sound.playRivalAlert();
+        this.toastCallback?.(`⚡ 라이벌 제트가 [${city?.name || cityId}] 보물을 먼저 선점했습니다!`);
+      },
+    });
+    this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
+    this.rivalEngine.start();
+
+    this.navigateHash(`#country/${countryData.id}`);
     this.notify();
-
-    this.timerId = setInterval(() => {
-      const ac = this.state.activeCase;
-      if (!ac || this.state.view !== VIEWS.CASE) {
-        this.clearTimer();
-        return;
-      }
-      ac.timeLeft = Math.max(0, ac.timeLeft - 1);
-      ac.elapsedSeconds = TIME_LIMIT_SECONDS - ac.timeLeft;
-
-      if (ac.timeLeft > 0 && ac.timeLeft <= 15) {
-        sound.playTick();
-      }
-
-      if (ac.timeLeft === 0) {
-        this.finishCase({ timedOut: true, chosenIndex: null });
-        return;
-      }
-      this.notify();
-    }, 1000);
   }
 
-  openQuiz(quizIndex) {
-    const ac = this.state.activeCase;
-    if (!ac) return;
-    if (ac.quizStates[quizIndex].status !== 'pending') return;
-    ac.openQuizIndex = quizIndex;
+  setRivalDifficulty(level) {
+    this.state.rivalDifficulty = level;
+    this.state.save = saveRivalDifficulty(level);
+    if (this.rivalEngine) {
+      this.rivalEngine.setDifficulty(level);
+      this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
+    }
     sound.playClick();
     this.notify();
   }
 
-  closeQuiz() {
-    const ac = this.state.activeCase;
+  async resumeLastSession() {
+    const save = loadSaveData();
+    const loc = save.lastLocation;
+    if (!loc || !loc.countryId) return;
+    try {
+      const countryData = await loadCountry(loc.countryId);
+      this.enterCountryMap(countryData);
+      if (loc.view === VIEWS.CITY_STREET && loc.cityId) {
+        const sess = this.state.activeCountry?.citySessions?.[loc.cityId];
+        if (sess && sess.unlocked) {
+          this.enterCityStreet(loc.cityId);
+        }
+      }
+    } catch (err) {
+      this.toastCallback?.(`이어하기 불러오기 오류: ${err.message}`);
+    }
+  }
+
+  openEntryQuiz(cityId) {
+    const ac = this.state.activeCountry;
     if (!ac) return;
-    ac.openQuizIndex = null;
+    const sess = ac.citySessions[cityId];
+    if (!sess) return;
+    if (sess.unlocked) {
+      this.enterCityStreet(cityId);
+      return;
+    }
+    // 이전 3회 실패 상태였으면 재도전 초기화
+    if (sess.entryQuizState.status === 'failed') {
+      sess.entryQuizState = {
+        status: 'pending',
+        attemptsUsed: 0,
+        wrongChoices: [],
+      };
+    }
+    ac.openEntryCityId = cityId;
+    sound.playClick();
     this.notify();
   }
 
-  answerQuiz(quizIndex, choiceIndex) {
-    const ac = this.state.activeCase;
+  closeEntryQuiz() {
+    const ac = this.state.activeCountry;
+    if (!ac) return;
+    ac.openEntryCityId = null;
+    this.notify();
+  }
+
+  answerEntryQuiz(cityId, choiceIndex) {
+    const ac = this.state.activeCountry;
     if (!ac) return null;
-    const qs = ac.quizStates[quizIndex];
-    const quiz = ac.data.quizzes[quizIndex];
-    if (qs.status !== 'pending' || qs.wrongChoices.includes(choiceIndex)) {
-      return null;
-    }
+    const city = ac.data.cities.find((c) => c.id === cityId);
+    const sess = ac.citySessions[cityId];
+    if (!city || !sess) return null;
 
-    const isCorrect = choiceIndex === quiz.answer;
+    const eq = sess.entryQuizState;
+    if (eq.status !== 'pending' || eq.wrongChoices.includes(choiceIndex)) return null;
+
+    const isCorrect = choiceIndex === city.entryQuiz.answer;
     if (isCorrect) {
-      const points = getQuizPoints(qs.attemptsUsed);
-      qs.attemptsUsed += 1;
-      qs.status = 'solved';
-      qs.points = points;
-      qs.clueUnlocked = true;
-      sound.playClue();
+      eq.attemptsUsed += 1;
+      eq.status = 'solved';
+      const reward = getEntryKeyReward(eq.attemptsUsed);
+      sess.unlocked = true;
+      sess.entryReward = reward;
+      this.state.save = recordCityUnlocked(makeCityKey(ac.data.id, cityId), reward);
+      sound.playUnlock();
       this.notify();
-      return { outcome: 'solved', points, hint: quiz.hint };
+      return { outcome: 'solved', reward };
     }
 
-    qs.attemptsUsed += 1;
-    qs.wrongChoices.push(choiceIndex);
-    if (qs.attemptsUsed >= 3) {
-      qs.status = 'failed';
-      qs.points = 0;
-      qs.clueUnlocked = false;
+    eq.attemptsUsed += 1;
+    eq.wrongChoices.push(choiceIndex);
+    if (eq.attemptsUsed >= 3) {
+      eq.status = 'failed';
       sound.playWrong();
       this.notify();
-      return { outcome: 'failed', correctChoice: quiz.choices[quiz.answer] };
+      return { outcome: 'failed' };
     }
 
     sound.playWrong();
     this.notify();
-    return { outcome: 'retry', remainingAttempts: 3 - qs.attemptsUsed };
+    return { outcome: 'retry', remaining: 3 - eq.attemptsUsed };
   }
 
-  toggleEliminateSuspect(index) {
-    const ac = this.state.activeCase;
+  enterCityStreet(cityId) {
+    const ac = this.state.activeCountry;
     if (!ac) return;
-    ac.eliminatedSuspects[index] = !ac.eliminatedSuspects[index];
-    if (ac.eliminatedSuspects[index] && ac.selectedSuspectIndex === index) {
-      ac.selectedSuspectIndex = null;
+    const sess = ac.citySessions[cityId];
+    if (!sess || !sess.unlocked) return;
+
+    ac.openEntryCityId = null;
+    ac.openTreasureId = null;
+    this.state.activeCityId = cityId;
+    this.state.view = VIEWS.CITY_STREET;
+
+    // 이미 클리어된 도시 재탐험 시 보물 상태 리셋해서 다시 즐길 수 있게 지원
+    const city = ac.data.cities.find((c) => c.id === cityId);
+    if (sess.cleared) {
+      sess.elapsedSeconds = 0;
+      sess.clearResult = null;
+      city.treasures.forEach((tr) => {
+        sess.treasureStates[tr.id] = {
+          status: 'pending',
+          wrongChoices: [],
+          attemptsUsed: 0,
+          points: 0,
+        };
+      });
     }
-    sound.playEliminate();
+
+    this.state.save = saveLastLocation({
+      continentId: ac.data.continent,
+      countryId: ac.data.id,
+      countryName: ac.data.country,
+      cityId: city.id,
+      cityName: city.name,
+      view: VIEWS.CITY_STREET,
+    });
+
+    this.clearCityTimer();
+    this.cityTimerId = setInterval(() => {
+      const currentAc = this.state.activeCountry;
+      const currentSess = currentAc?.citySessions?.[this.state.activeCityId];
+      if (!currentSess || this.state.view !== VIEWS.CITY_STREET || currentSess.clearResult) {
+        return;
+      }
+      currentSess.elapsedSeconds += 1;
+      if (currentSess.elapsedSeconds % 5 === 0) {
+        this.state.save = saveCityProgress(
+          makeCityKey(currentAc.data.id, this.state.activeCityId),
+          currentSess.elapsedSeconds
+        );
+      }
+      const timerEl = document.getElementById('street-elapsed-timer');
+      if (timerEl) {
+        const m = Math.floor(currentSess.elapsedSeconds / 60);
+        const s = currentSess.elapsedSeconds % 60;
+        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+    }, 1000);
+
+    sound.playZoomIn();
     this.notify();
   }
 
-  selectSuspect(index) {
-    const ac = this.state.activeCase;
-    if (!ac) return;
-    const allDone = ac.quizStates.every((q) => q.status !== 'pending');
-    if (!allDone) return;
-    if (ac.eliminatedSuspects[index]) {
-      ac.eliminatedSuspects[index] = false;
+  backToCountryMap() {
+    this.clearCityTimer();
+    if (!this.state.activeCountry) {
+      this.goToContinents();
+      return;
     }
-    ac.selectedSuspectIndex = index;
+    const prevCityId = this.state.activeCityId;
+    if (prevCityId) {
+      const prevSess = this.state.activeCountry.citySessions[prevCityId];
+      if (prevSess && !prevSess.clearResult) {
+        saveCityProgress(makeCityKey(this.state.activeCountry.data.id, prevCityId), prevSess.elapsedSeconds);
+      }
+    }
+    this.state.activeCountry.openTreasureId = null;
+    this.state.activeCityId = null;
+    this.state.view = VIEWS.COUNTRY_MAP;
+    this.state.save = saveLastLocation({
+      continentId: this.state.activeCountry.data.continent,
+      countryId: this.state.activeCountry.data.id,
+      countryName: this.state.activeCountry.data.country,
+      cityId: null,
+      cityName: null,
+      view: VIEWS.COUNTRY_MAP,
+    });
+
+    if (this.justCompletedWorld) {
+      this.justCompletedWorld = false;
+      this.justCompletedContinentId = null;
+      this.justCompletedCountryId = null;
+      this.state.pendingPopup = {
+        type: 'WORLD_ALL_CLEAR',
+        data: calculateWorldFinalGrade(this.state.save),
+      };
+      sound.playStamp();
+    } else if (this.justCompletedContinentId) {
+      const continent = this.state.continents.find((c) => c.id === this.justCompletedContinentId);
+      this.justCompletedContinentId = null;
+      this.justCompletedCountryId = null;
+      if (continent) {
+        const countryScores = [];
+        let goldenFlagCount = 0;
+        continent.countries.forEach((cid) => {
+          Object.entries(this.state.save.cityBestScores || {}).forEach(([key, val]) => {
+            if (key.startsWith(`${cid}:`)) countryScores.push(Number(val) || 0);
+          });
+          (this.state.save.goldenFlagCities || []).forEach((key) => {
+            if (key.startsWith(`${cid}:`)) goldenFlagCount += 1;
+          });
+        });
+        const grade = calculateContinentGrade({ countryScores, goldenFlagCount });
+        this.state.pendingPopup = {
+          type: 'CONTINENT_CLEAR',
+          data: { continent, ...grade },
+        };
+        sound.playStamp();
+      }
+    } else if (this.justCompletedCountryId === this.state.activeCountry.data.id) {
+      const country = this.state.activeCountry.data;
+      this.justCompletedCountryId = null;
+      const citySummaries = country.cities.map((c) => {
+        const key = makeCityKey(country.id, c.id);
+        return {
+          name: c.name,
+          score: Number(this.state.save.cityBestScores[key]) || 0,
+          rank: this.state.save.cityBestRanks[key] || 'C',
+          goldenFlag: this.state.save.goldenFlagCities.includes(key),
+        };
+      });
+      const grade = calculateCountryGrade({
+        cityScores: citySummaries.map((s) => s.score),
+        goldenFlagCount: citySummaries.filter((s) => s.goldenFlag).length,
+      });
+      const rivalSnap = this.state.rivalSnapshot;
+      const rivalScore = rivalSnap?.rivalScore || 0;
+      const rivalTreasures = rivalSnap?.rivalTotalTreasures || 0;
+      this.state.pendingPopup = {
+        type: 'COUNTRY_CLEAR',
+        data: {
+          country,
+          ...grade,
+          rivalScore,
+          rivalTreasures,
+          wonRival: grade.totalScore >= rivalScore,
+          citySummaries,
+        },
+      };
+      sound.playStamp();
+    } else {
+      sound.playZoomOut();
+    }
+
+    this.notify();
+  }
+
+  openTreasureQuiz(treasureId) {
+    const ac = this.state.activeCountry;
+    const cityId = this.state.activeCityId;
+    if (!ac || !cityId) return;
+    const sess = ac.citySessions[cityId];
+    if (!sess) return;
+    ac.openTreasureId = treasureId;
     sound.playClick();
     this.notify();
   }
 
-  finishCase({ timedOut = false, chosenIndex = null } = {}) {
-    const ac = this.state.activeCase;
+  closeTreasureQuiz() {
+    const ac = this.state.activeCountry;
     if (!ac) return;
-    this.clearTimer();
+    const cityId = this.state.activeCityId;
+    const sess = ac.citySessions[cityId];
+    ac.openTreasureId = null;
+    if (sess && !sess.clearResult) {
+      this.checkAndCompleteCity(cityId);
+    }
+    this.notify();
+  }
 
-    const finalIndex = chosenIndex !== null ? chosenIndex : ac.selectedSuspectIndex;
-    const finalCorrect = !timedOut && finalIndex === ac.data.answerIndex;
-    const quizPointsList = ac.quizStates.map((q) => q.points);
-    const allFirstTry = ac.quizStates.every((q) => q.status === 'solved' && q.attemptsUsed === 1);
-
-    const breakdown = calculateCaseScore({
-      quizPointsList,
-      allFirstTry,
-      finalCorrect,
-      timedOut,
-      elapsedSeconds: ac.elapsedSeconds,
-      currentStreak: this.state.save.currentStreak,
-    });
-
-    this.state.sessionScore += breakdown.totalScore;
-    this.state.save = recordCaseOutcome({
-      countryId: ac.data.id,
-      score: breakdown.totalScore,
-      success: breakdown.success,
-      sessionScore: this.state.sessionScore,
-    });
-
-    if (breakdown.success) {
-      sound.playStamp();
-    } else {
-      sound.playFail();
+  answerTreasureQuiz(treasureId, choiceIndex) {
+    const ac = this.state.activeCountry;
+    const cityId = this.state.activeCityId;
+    if (!ac || !cityId) return null;
+    const city = ac.data.cities.find((c) => c.id === cityId);
+    const treasure = city?.treasures.find((t) => t.id === treasureId);
+    const sess = ac.citySessions[cityId];
+    const ts = sess?.treasureStates?.[treasureId];
+    if (!treasure || !ts || ts.status === 'solved' || ts.wrongChoices.includes(choiceIndex)) {
+      return null;
     }
 
-    this.state.lastResult = {
-      countryData: ac.data,
-      timedOut,
-      chosenIndex: finalIndex,
-      elapsedSeconds: ac.elapsedSeconds,
-      cluesUnlockedCount: ac.quizStates.filter((q) => q.clueUnlocked).length,
-      breakdown,
+    const isCorrect = choiceIndex === treasure.quiz.answer;
+    if (isCorrect) {
+      ts.attemptsUsed += 1;
+      ts.status = 'solved';
+      this.state.combo += 1;
+      if (this.state.combo > this.state.maxSessionCombo) {
+        this.state.maxSessionCombo = this.state.combo;
+      }
+      const pts = calculateTreasurePoints({
+        combo: this.state.combo,
+        attemptsUsed: ts.attemptsUsed,
+      });
+      ts.points = pts;
+      this.state.save = recordTreasureFound(treasure.id, pts, this.state.combo);
+      sound.playTreasure();
+      this.notify();
+      return { outcome: 'solved', points: pts, combo: this.state.combo };
+    }
+
+    ts.attemptsUsed += 1;
+    ts.wrongChoices.push(choiceIndex);
+    this.state.combo = 0;
+    sound.playWrong();
+    this.notify();
+    return { outcome: 'retry' };
+  }
+
+  checkAndCompleteCity(cityId) {
+    const ac = this.state.activeCountry;
+    if (!ac) return;
+    const city = ac.data.cities.find((c) => c.id === cityId);
+    const sess = ac.citySessions[cityId];
+    if (!city || !sess || sess.clearResult) return;
+
+    const allSolved = city.treasures.every((t) => sess.treasureStates[t.id]?.status === 'solved');
+    if (!allSolved) return;
+
+    this.clearCityTimer();
+    const rivalClaimed = this.state.rivalSnapshot?.rivalClaimedCities?.has(cityId) || false;
+    const wonRivalFlag = !rivalClaimed;
+    const treasurePointsTotal = city.treasures.reduce(
+      (sum, t) => sum + (sess.treasureStates[t.id]?.points || 0),
+      0
+    );
+
+    const breakdown = calculateCityClearBreakdown({
+      entryKeyPoints: sess.entryReward?.points || 200,
+      treasurePointsTotal,
+      elapsedSeconds: sess.elapsedSeconds,
+      wonRivalFlag,
+    });
+
+    sess.cleared = true;
+    sess.clearResult = {
+      ...breakdown,
+      elapsedSeconds: sess.elapsedSeconds,
+      wonRivalFlag,
+      entryReward: sess.entryReward,
     };
-    this.state.view = VIEWS.RESULT;
-    this.state.activeCase = null;
+
+    const continent = this.state.continents.find((c) => c.id === ac.data.continent);
+    const prevCountryCleared = this.state.save.clearedCountries.includes(ac.data.id);
+    const prevContinentCleared = continent
+      ? continent.countries.every((cid) => this.state.save.clearedCountries.includes(cid))
+      : false;
+    const prevWorldCleared = this.state.save.clearedCities.length >= 72;
+
+    this.state.save = recordCityClear({
+      countryId: ac.data.id,
+      cityKey: makeCityKey(ac.data.id, cityId),
+      allCityKeysInCountry: ac.data.cities.map((c) => makeCityKey(ac.data.id, c.id)),
+      score: breakdown.totalScore,
+      rank: breakdown.rank,
+      elapsedSeconds: sess.elapsedSeconds,
+      wonRivalFlag,
+    });
+
+    const nowCountryCleared = this.state.save.clearedCountries.includes(ac.data.id);
+    const nowContinentCleared = continent
+      ? continent.countries.every((cid) => this.state.save.clearedCountries.includes(cid))
+      : false;
+    const nowWorldCleared = this.state.save.clearedCities.length >= 72;
+
+    if (!prevWorldCleared && nowWorldCleared) {
+      this.justCompletedWorld = true;
+    } else if (!prevContinentCleared && nowContinentCleared && continent) {
+      this.justCompletedContinentId = continent.id;
+    } else if (!prevCountryCleared && nowCountryCleared) {
+      this.justCompletedCountryId = ac.data.id;
+    }
+
+    sound.playStamp();
+    this.notify();
+  }
+
+  openWorldFinalGradePopup() {
+    this.state.save = loadSaveData();
+    this.state.pendingPopup = {
+      type: 'WORLD_ALL_CLEAR',
+      data: calculateWorldFinalGrade(this.state.save),
+    };
+    sound.playStamp();
+    this.notify();
+  }
+
+  openAsiaFinalGradePopup() {
+    this.openWorldFinalGradePopup();
+  }
+
+  dismissPopup() {
+    this.state.pendingPopup = null;
+    sound.playClick();
     this.notify();
   }
 
   resetAllRecords() {
     this.state.save = resetSaveData();
-    this.state.sessionScore = 0;
+    this.state.combo = 0;
+    this.state.maxSessionCombo = 0;
     sound.playClick();
     this.notify();
   }

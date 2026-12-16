@@ -2,77 +2,244 @@
   "id": "asia_china",
   "continent": "asia",
   "country": "중국",
-  "caseType": "fake",
+  "flag": "🇨🇳",
+  "flagImage": "./assets/flags/cn.svg",
   "worldPos": { "x": 78.5, "y": 34.5 },
   "heroImage": "./assets/bg/asia_china.webp",
-  "mapImage": "./assets/maps/asia_china_map.webp",
-  "spawnPos": { "x": 0.5, "y": 0.5 },
-  "prompt": "박물관에 섞인 가짜 유물 보관소로 돌입하라!",
-  "options": ["만리장성 벽돌", "병마용 도자기", "자금성 청기와", "실크로드 비단"],
-  "suspectPositions": [
-    { "x": 0.20, "y": 0.20 },
-    { "x": 0.80, "y": 0.22 },
-    { "x": 0.80, "y": 0.80 },
-    { "x": 0.20, "y": 0.82 }
-  ],
-  "answerIndex": 2,
-  "epilogue": "황제의 노란 기와가 아닌 '청기와' 위조품을 정확히 감별해 압수했습니다!",
-  "learningPoint": "중국은 넓은 영토와 오랜 제국 역사를 지녔으며, 자금성·만리장성·실크로드 등 대표 문화유산이 있습니다.",
-  "quizzes": [
+  "mapImage": "./assets/maps/asia_china_map.jpg",
+  "subtitle": "넓은 영토와 유구한 역사, 세계 최대 규모의 제조·교역 대국",
+  "cities": [
     {
-      "domain": "역사",
-      "poiName": "고대 병마용 발굴지",
-      "poiImage": "./assets/poi/china_1.webp",
-      "poiCaption": "진시황릉 인근에서 발굴된 수천 점의 고대 흙인형 유적 현장",
-      "mapPos": { "x": 0.35, "y": 0.33 },
-      "question": "기원전 3세기 중국을 최초로 통일하고 도량형과 문자를 정비한 황제는?",
-      "choices": ["진시황", "나폴레옹", "알렉산드로스", "칭기즈 칸"],
-      "answer": 0,
-      "hint": "진나라 유물은 진짜!"
+      "id": "beijing",
+      "name": "베이징",
+      "region": "화북 지역",
+      "mapPos": { "x": 0.64, "y": 0.37 },
+      "streetViewImage": "./assets/streets/china_beijing.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "넓은 영토를 가진 중화인민공화국의 중앙 정부가 위치하며, 성(省)과 동등한 지위를 갖는 수도 직할시는?",
+        "choices": ["상하이", "베이징", "시안", "청두"],
+        "answer": 1,
+        "explanation": "베이징은 중국의 수도이자 중앙 정부가 자리한 정치·행정 중심지로, 4대 직할시 중 하나입니다."
+      },
+      "treasures": [
+        {
+          "id": "china_beijing_1",
+          "name": "자금성",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.45 },
+          "photoImage": "./assets/treasures/china_beijing_1.jpg",
+          "caption": "명·청 시대 중국 황제가 머물며 나라를 다스렸던 세계 최대 규모의 목조 궁궐",
+          "quiz": {
+            "question": "자금성 지붕의 기와가 대부분 황금빛 노란색으로 칠해져 있는 까닭은 무엇일까요?",
+            "choices": ["지붕 위의 얼음을 녹이기 위해", "비행기에 위치를 알려 주려고", "황제의 절대적 권위를 상징", "다른 색상의 도료가 부족해서"],
+            "answer": 2,
+            "explanation": "전통 중국에서 노란색(황색)은 천지의 중심이자 황제만이 사용할 수 있는 가장 존귀한 색으로 여겨졌습니다."
+          }
+        },
+        {
+          "id": "china_beijing_2",
+          "name": "만리장성",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.54, "y": 0.36 },
+          "photoImage": "./assets/treasures/china_beijing_2.jpg",
+          "caption": "중국 북부 산능선을 따라 동서로 길게 이어진 고대 군사 방어 성벽",
+          "quiz": {
+            "question": "고대 중국 왕조들이 북방 지역에 거대한 만리장성을 쌓아 막고자 했던 세력은 누구였을까요?",
+            "choices": ["남태평양 해양 탐험가", "아마존 열대 우림 부족", "남극 대륙의 탐사대", "북방 초원 유목 민족"],
+            "answer": 3,
+            "explanation": "만리장성은 농경 문명인 중국이 북방의 건조 초원·사막 지대에서 활동하던 기마 유목 민족의 침입을 방어하기 위해 쌓은 성벽입니다."
+          }
+        },
+        {
+          "id": "china_beijing_3",
+          "name": "베이징덕",
+          "type": "특산물",
+          "streetPos": { "x": 0.82, "y": 0.62 },
+          "photoImage": "./assets/treasures/china_beijing_3.jpg",
+          "caption": "바삭하게 구운 껍질과 부드러운 살을 얇은 밀전병에 싸 먹는 베이징의 대표 황실 전통 요리",
+          "quiz": {
+            "question": "베이징덕을 싸 먹는 얇은 전병과 북부 중국의 면·만두 요리가 주로 밀가루로 만들어지는 지리적 이유는?",
+            "choices": ["북부는 비가 적어 밀 농사 발달", "밀이 바닷속에서 자라기 때문에", "남부는 밀만 먹고 북부는 쌀만 먹음", "벼농사가 법으로 금지되어서"],
+            "answer": 0,
+            "explanation": "중국은 남부의 습윤한 지역(남방)에서는 벼농사가, 북부의 비교적 건조한 화북 지역(북방)에서는 밀·밭농사가 발달해 면과 만두·전병 식문화가 자리 잡았습니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "지리·환경",
-      "poiName": "북방 고원 초소",
-      "poiImage": "./assets/poi/china_2.webp",
-      "poiCaption": "중국 북부 건조 스텝 지대와 산능선을 따라 이어진 고대 방어 성벽",
-      "mapPos": { "x": 0.65, "y": 0.32 },
-      "question": "중국 북부 내륙과 몽골 일대에 걸쳐 나타나는 건조하고 일교차가 큰 환경은?",
-      "choices": ["열대 우림", "건조 스텝·사막", "남극 빙하", "해양성 습지"],
-      "answer": 1,
-      "hint": "북쪽 국경 성벽은 진짜!"
+      "id": "shanghai",
+      "name": "상하이",
+      "region": "화동 연안",
+      "mapPos": { "x": 0.74, "y": 0.59 },
+      "streetViewImage": "./assets/streets/china_shanghai.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "1978년 이후 중국이 외국 자본과 기술을 적극 받아들이기 위해 동부 해안 도시에 경제특구와 개방 도시를 지정해 추진한 정책은?",
+        "choices": ["쇄국 정책", "개혁·개방 정책", "원시 자급 경제", "신분제 부활"],
+        "answer": 1,
+        "explanation": "중국은 개혁·개방 정책 이후 상하이와 선전 등 동부 연해안 도시들을 중심으로 세계적인 공업·금융·무역 중심지로 급성장했습니다."
+      },
+      "treasures": [
+        {
+          "id": "china_shanghai_1",
+          "name": "동방명주",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.19, "y": 0.36 },
+          "photoImage": "./assets/treasures/china_shanghai_1.jpg",
+          "caption": "상하이 푸둥 지구 스카이라인을 상징하는 미래형 방송 송신탑이자 관광 랜드마크",
+          "quiz": {
+            "question": "동방명주가 서 있는 상하이 푸둥 지구가 오늘날 아시아 최대 금융·경제 중심지 중 하나로 성장한 배경은?",
+            "choices": ["사람이 살지 않는 고원 사막", "모든 공장과 은행을 폐쇄해서", "창장강 하구와 바다 잇는 요지", "빙하가 녹아내린 계곡이라서"],
+            "answer": 2,
+            "explanation": "상하이는 중국 최대 강인 창장강 하구와 바다가 만나는 지점에 있어 내륙과 세계 시장을 연결하는 무역·금융 허브로 발전했습니다."
+          }
+        },
+        {
+          "id": "china_shanghai_2",
+          "name": "와이탄",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.51, "y": 0.48 },
+          "photoImage": "./assets/treasures/china_shanghai_2.jpg",
+          "caption": "황푸강을 따라 19~20세기 초 근대 서양식 건축물들이 줄지어 선 상하이의 역사 거리",
+          "quiz": {
+            "question": "상하이 와이탄 거리에 유럽풍 근대 건축물이 많이 남아 있는 역사적 이유는 무엇일까요?",
+            "choices": ["고대 그리스인들이 세운 도시라서", "황제가 여름 별장으로 모방해서", "지진이 일어나 건물이 변형되어서", "개항 이후 외국 조계지 형성"],
+            "answer": 3,
+            "explanation": "19세기 중반 상하이가 국제 무역항으로 개항한 뒤 여러 외국 세력이 진출하면서, 와이탄 일대에 다양한 서양식 근대 건축물이 세워졌습니다."
+          }
+        },
+        {
+          "id": "china_shanghai_3",
+          "name": "샤오롱바오",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.62 },
+          "photoImage": "./assets/treasures/china_shanghai_3.jpg",
+          "caption": "얇은 만두피 속에 고기와 진한 육즙을 담아 찜통에 쪄 내는 상하이·강남 지역의 대표 딤섬",
+          "quiz": {
+            "question": "상하이처럼 강과 운하가 많은 강남 수향 지역에서 찜통 요리(샤오롱바오)와 담백한 해산물 요리가 발달한 이유는?",
+            "choices": ["풍부한 물산과 활발한 상업 교류", "불을 피울 수 없는 사막 지역", "물과 강이 전혀 없는 내륙", "연중 영하 40도 이하의 혹한"],
+            "answer": 0,
+            "explanation": "풍요로운 강남 평야와 수로 교역의 중심지인 상하이에서는 정교한 조리법을 갖춘 찜 요리와 섬세한 미식 문화가 발달했습니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "경제",
-      "poiName": "실크로드 대상 숙소",
-      "poiImage": "./assets/poi/china_3.webp",
-      "poiCaption": "서역과 중국을 잇던 옛 육상 교역로의 내륙 강변 거점",
-      "mapPos": { "x": 0.34, "y": 0.68 },
-      "question": "고대 중국에서 서역과 유럽까지 비단·도자기 등을 수출하던 육상 교역로는?",
-      "choices": ["실크로드", "아마존 수로", "시베리아 해협", "알프스 터널"],
-      "answer": 0,
-      "hint": "서역 교역 특산품 진짜!"
+      "id": "xian",
+      "name": "시안",
+      "region": "서북 내륙",
+      "mapPos": { "x": 0.56, "y": 0.51 },
+      "streetViewImage": "./assets/streets/china_xian.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "고대 중국 장안(시안)에서 출발해 중앙아시아를 거쳐 유럽까지 비단·도자기·종이와 문화를 주고받던 육상 교역로는?",
+        "choices": ["대서양 항로", "실크로드(비단길)", "파나마 운하", "시베리아 철도"],
+        "answer": 1,
+        "explanation": "시안(옛 장안)은 실크로드의 동쪽 출발점으로, 동서양의 물자와 종교·기술이 만나는 고대 국제 도시였습니다."
+      },
+      "treasures": [
+        {
+          "id": "china_xian_1",
+          "name": "병마용",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.22, "y": 0.46 },
+          "photoImage": "./assets/treasures/china_xian_1.jpg",
+          "caption": "진시황릉 인근에서 발굴된 수천 점의 실물 크기 흙 병사와 말 조각상 유적",
+          "quiz": {
+            "question": "병마용을 만든 진시황이 기원전 3세기 중국을 최초로 통일한 뒤 통치 효율을 높이기 위해 실시한 정책은?",
+            "choices": ["전국을 100개 독립국으로 분할", "문자 사용을 전면 금지함", "문자·화폐·도량형 통일", "조개껍데기만 화폐로 사용"],
+            "answer": 2,
+            "explanation": "진시황은 춘추전국시대를 끝내고 중국을 최초로 통일한 뒤 문자와 화폐, 도량형을 통일해 중앙집권 체제의 기틀을 다졌습니다."
+          }
+        },
+        {
+          "id": "china_xian_2",
+          "name": "대안탑",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.40 },
+          "photoImage": "./assets/treasures/china_xian_2.jpg",
+          "caption": "당나라 현장 법사가 인도에서 가져온 불교 경전을 보관하기 위해 세운 7층 전탑",
+          "quiz": {
+            "question": "시안의 대안탑이 보여 주는 고대 실크로드 교류의 가장 대표적인 문화적 의미는?",
+            "choices": ["남아메리카 감자 항공 수입", "북극 항로를 통한 유럽 진출", "외국 문화 유입의 전면 차단", "육상 교역로를 통한 불교 전파"],
+            "answer": 3,
+            "explanation": "실크로드는 상품뿐만 아니라 인도 불교, 서역의 음악·미술, 중국의 제지술 등 다양한 문화와 종교가 교류한 통로였습니다."
+          }
+        },
+        {
+          "id": "china_xian_3",
+          "name": "뱡뱡면",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.64 },
+          "photoImage": "./assets/treasures/china_xian_3.jpg",
+          "caption": "허리띠처럼 넓고 두꺼운 수타 면에 고춧기름과 마늘 양념을 비벼 먹는 시안의 명물 면 요리",
+          "quiz": {
+            "question": "시안(산시성)처럼 내륙 건조·반건조 지역에서 두껍고 쫄깃한 밀가루 면 요리가 주식으로 자리 잡은 이유는?",
+            "choices": ["강수량이 적어 밀·보리 재배 유리", "바다에서 미역과 김만 채취해서", "일 년 내내 비가 너무 많이 와서", "열대 바나나가 주식이라서"],
+            "answer": 0,
+            "explanation": "황토 고원과 내륙 분지가 펼쳐진 시안 일대는 강수량이 적어 밀 농사가 중심이었으며, 다양한 수타 면 요리가 크게 발달했습니다."
+          }
+        }
+      ]
     },
     {
-      "domain": "사회문화",
-      "poiName": "황실 복원 공방",
-      "poiImage": "./assets/poi/china_4.webp",
-      "poiCaption": "전통 정원과 고대 누각의 색채 양식을 연구하는 황실 문화 공방",
-      "mapPos": { "x": 0.66, "y": 0.68 },
-      "question": "명·청 시대 중국 황제가 살던 자금성 지붕에서 황제의 권위를 상징했던 색은?",
-      "choices": ["형광 분홍색", "황금빛 노란색", "짙은 검정색", "에메랄드 녹색"],
-      "answer": 1,
-      "hint": "황제 궁전은 노란 기와!"
-    },
-    {
-      "domain": "정치",
-      "poiName": "중앙 문화 관리국",
-      "poiImage": "./assets/poi/china_5.webp",
-      "poiCaption": "웅장한 성곽과 중앙 대로를 품은 중국 수도 행정 중심지",
-      "mapPos": { "x": 0.50, "y": 0.18 },
-      "question": "현재 중화인민공화국의 중앙 정부가 자리 잡은 수도 도시는?",
-      "choices": ["베이징", "오사카", "하노이", "울란바토르"],
-      "answer": 0,
-      "hint": "수도 궁궐 전시품 이상!"
+      "id": "chengdu",
+      "name": "청두",
+      "region": "서남 내륙",
+      "mapPos": { "x": 0.44, "y": 0.69 },
+      "streetViewImage": "./assets/streets/china_chengdu.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "쓰촨 분지의 중심인 청두는 오늘날 내륙 첨단 산업·물류 거점으로 성장하고 있습니다. 주변이 산지로 둘러싸여 가운데가 낮고 평평한 지형은?",
+        "choices": ["삼각주 지형", "분지 지형", "피오르 해안", "산호초 섬"],
+        "answer": 1,
+        "explanation": "쓰촨 분지는 주변이 높은 산맥으로 둘러싸여 있어 비옥한 농경지가 넓고 안개가 많으며, 현재는 서부 대개발의 핵심 경제 도시입니다."
+      },
+      "treasures": [
+        {
+          "id": "china_chengdu_1",
+          "name": "판다 번식 연구기지",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.20, "y": 0.46 },
+          "photoImage": "./assets/treasures/china_chengdu_1.jpg",
+          "caption": "멸종 위기종인 자이언트 판다의 서식 환경을 재현해 보호·연구하는 세계적 생태 기지",
+          "quiz": {
+            "question": "청두 일대 산악 지대가 자이언트 판다의 대표 서식지가 된 자연환경적 조건과 보호 노력으로 알맞은 것은?",
+            "choices": ["뜨거운 사막과 석유 시추", "만년설만 있는 빙하 지대", "대나무 숲과 생태 보존 노력", "해수면 아래 산호초 지대"],
+            "answer": 2,
+            "explanation": "청두 주변 산지는 습윤하고 대나무가 풍부해 판다 서식에 적합하며, 서식지 보호와 번식 연구를 통해 멸종 위기를 극복하고 있습니다."
+          }
+        },
+        {
+          "id": "china_chengdu_2",
+          "name": "무후사",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.50, "y": 0.44 },
+          "photoImage": "./assets/treasures/china_chengdu_2.jpg",
+          "caption": "삼국시대 촉한의 승상 제갈량과 유비의 역사를 기리는 붉은 담장이 아름다운 역사 사당",
+          "quiz": {
+            "question": "청두의 무후사처럼 지역의 오랜 역사 인물과 이야기를 보존·활용하는 일이 지역 사회에 주는 긍정적 효과는?",
+            "choices": ["주민들의 지역 이동 금지", "모든 현대 학교의 폐쇄", "전통 유적지의 전면 철거", "지역 정체성과 관광 활성화"],
+            "answer": 3,
+            "explanation": "역사 문화유산을 보존하고 스토리텔링과 결합하면 지역 주민의 자긍심을 높이고 국내외 관광객을 끌어들이는 원동력이 됩니다."
+          }
+        },
+        {
+          "id": "china_chengdu_3",
+          "name": "사천 마라훠궈",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/china_chengdu_3.jpg",
+          "caption": "화자오(산초)와 고추 등 매운 향신료를 넣은 육수에 재료를 데쳐 먹는 쓰촨 지역 대표 전골",
+          "quiz": {
+            "question": "쓰촨 분지에 위치한 청두에서 마라훠궈처럼 맵고 얼얼한 향신료 음식이 발달한 가장 큰 자연환경적 이유는?",
+            "choices": ["습한 분지 기후에서 습기 배출", "고추가 얼어붙는 극지방이라서", "소금이 전혀 생산되지 않아서", "설탕 사용이 법으로 금지되어서"],
+            "answer": 0,
+            "explanation": "사방이 산으로 막힌 쓰촨 분지는 습도가 매우 높아, 몸의 습기를 배출하고 음식의 보존성을 높이는 매운 향신료 문화가 발달했습니다."
+          }
+        }
+      ]
     }
   ]
 }

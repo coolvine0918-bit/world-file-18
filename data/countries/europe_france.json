@@ -1,0 +1,244 @@
+{
+  "id": "europe_france",
+  "continent": "europe",
+  "country": "프랑스",
+  "flagImage": "./assets/flags/fr.svg",
+  "worldPos": { "x": 48.5, "y": 25.0 },
+  "heroImage": "./assets/streets/france_paris.jpg",
+  "mapImage": "./assets/maps/europe_france_map.jpg",
+  "subtitle": "예술과 혁명의 역사, 세계적인 문화·미식 강국",
+  "cities": [
+    {
+      "id": "paris",
+      "name": "파리",
+      "region": "일드프랑스",
+      "mapPos": { "x": 0.50, "y": 0.30 },
+      "streetViewImage": "./assets/streets/france_paris.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "1789년 프랑스 대혁명 당시 자유와 평등, 국민 주권의 원리를 선언하며 근대 민주주의의 토대를 세운 문서는?",
+        "choices": ["대헌장(마그나 카르타)", "인간과 시민의 권리선언", "바이마르 헌법", "권리장전"],
+        "answer": 1,
+        "explanation": "프랑스 대혁명 중 발표된 인권선언은 모든 사람이 태어날 때부터 자유롭고 평등한 권리를 가진다는 민주주의 기본 원칙을 세웠습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_france_paris_1",
+          "name": "에펠탑",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.20, "y": 0.42 },
+          "photoImage": "./assets/treasures/france_paris_1.jpg",
+          "caption": "1889년 파리 만국박람회를 기념해 철골 구조로 세워진 프랑스의 대표 상징물",
+          "quiz": {
+            "question": "1889년 파리 만국박람회를 기념해 세워진 에펠탑이 당시 세계에 보여 주고자 했던 핵심 기술 분야는?",
+            "choices": ["목조 전통 건축 기술", "석조 아치 축조 기술", "근대 철강 산업 기술", "해상 조선 공학 기술"],
+            "answer": 2,
+            "explanation": "산업혁명 이후 철강 재료와 건축 공학의 발전을 과시하기 위해 세워진 에펠탑은 오늘날 파리를 대표하는 세계적 명소입니다."
+          }
+        },
+        {
+          "id": "europe_france_paris_2",
+          "name": "루브르 박물관",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.46 },
+          "photoImage": "./assets/treasures/france_paris_2.jpg",
+          "caption": "옛 프랑스 왕궁을 개조해 모나리자 등 세계 각지의 예술 작품을 전시하는 대표 박물관",
+          "quiz": {
+            "question": "왕실이 소장하던 예술품을 국민에게 공개하며 박물관으로 탈바꿈한 루브르 박물관 개방의 역사적 계기는?",
+            "choices": ["백년전쟁의 발발", "십자군 전쟁의 종료", "로마 제국의 멸망", "프랑스 대혁명"],
+            "answer": 3,
+            "explanation": "프랑스 대혁명 이후 왕실의 전유물이던 궁전과 미술품이 모든 시민이 함께 누리는 공공 문화유산으로 개방되었습니다."
+          }
+        },
+        {
+          "id": "europe_france_paris_3",
+          "name": "크루아상",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.62 },
+          "photoImage": "./assets/treasures/france_paris_3.jpg",
+          "caption": "밀가루 반죽 사이에 버터를 여러 겹 접어 넣어 바삭하게 구워 낸 프랑스 대표 빵",
+          "quiz": {
+            "question": "프랑스에서 크루아상과 바게트 같은 밀가루 빵과 유제품 요리가 주식으로 자리 잡은 자연·농업적 배경은?",
+            "choices": ["밀 농사와 낙농업 발달", "고온다습한 열대 벼농사", "건조한 사막 유목 생활", "연중 빙하 덮인 극지 환경"],
+            "answer": 0,
+            "explanation": "프랑스는 비옥한 평야와 온난한 서안 해양성 기후를 바탕으로 밀 재배와 소·젖소 낙농업이 크게 발달했습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lyon",
+      "name": "리옹",
+      "region": "오베르뉴론알프",
+      "mapPos": { "x": 0.66, "y": 0.56 },
+      "streetViewImage": "./assets/streets/france_lyon.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "서부 유럽에서 가장 넓은 농경지를 바탕으로 프랑스 경제에서 비중이 크며, 포도·밀·낙농업을 포괄하는 대표 산업은?",
+        "choices": ["원양 어업 산업", "선진 농업·식품 산업", "사막 광물 채굴업", "열대 플랜테이션"],
+        "answer": 1,
+        "explanation": "프랑스는 유럽 최대의 농업 생산국 중 하나로, 밀·포도·치즈 등 고부가가치 농식품 산업이 매우 발달했습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_france_lyon_1",
+          "name": "푸르비에르 대성당",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.40 },
+          "photoImage": "./assets/treasures/france_lyon_1.jpg",
+          "caption": "리옹 시가지가 한눈에 내려다보이는 언덕 위에 세워진 순백의 웅장한 대성당",
+          "quiz": {
+            "question": "고대 로마 시대부터 이어진 리옹 구시가지가 오늘날 유네스코 세계유산으로 지정되어 보존되는 이유는?",
+            "choices": ["최신 초고층 빌딩 밀집", "석탄 광산 시설 보존", "르네상스 건축과 역사 가치", "대규모 자동차 공장 단지"],
+            "answer": 2,
+            "explanation": "리옹 구시가지는 고대 로마 유적과 중세·르네상스 시대 골목(트라불)이 온전히 남아 있어 세계문화유산으로 보호받고 있습니다."
+          }
+        },
+        {
+          "id": "europe_france_lyon_2",
+          "name": "리옹 구시가지(벨쿠르 광장)",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.51, "y": 0.50 },
+          "photoImage": "./assets/treasures/france_lyon_2.jpg",
+          "caption": "론강과 손강이 만나는 지점에 형성된 리옹의 역사적 상업·교역 중심지",
+          "quiz": {
+            "question": "리옹이 중세·근대 시기 유럽 최대의 비단 직물 산업과 상업 중심지로 성장할 수 있었던 지리적 이점은?",
+            "choices": ["바다와 떨어진 고산 절벽", "만년설이 덮인 빙하 지대", "모래 언덕이 펼쳐진 사막", "두 큰 강이 만나는 교통 요지"],
+            "answer": 3,
+            "explanation": "손강과 론강이 합류하는 수운의 요지였던 리옹은 이탈리아와 북유럽을 잇는 교역과 비단 공업이 크게 번성했습니다."
+          }
+        },
+        {
+          "id": "europe_france_lyon_3",
+          "name": "리옹 부숑 요리",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/france_lyon_3.jpg",
+          "caption": "프랑스 미식의 수도 리옹의 전통 대중식당(부숑)에서 즐기는 푸짐한 지역 요리",
+          "quiz": {
+            "question": "리옹처럼 지역의 고유한 음식 문화를 '미식 도시' 브랜드로 가꾸었을 때 얻는 가장 큰 경제적 효과는?",
+            "choices": ["관광 산업과 지역 경제 활력", "모든 농산물의 해외 수출 중단", "전통 시장의 전면 폐쇄", "주민의 도시 이동 금지"],
+            "answer": 0,
+            "explanation": "지역 고유의 식재료와 조리 전통을 관광 자원으로 발전시키면 전 세계 관광객이 찾아와 지역 경제가 활성화됩니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "marseille",
+      "name": "마르세유",
+      "region": "프로방스",
+      "mapPos": { "x": 0.69, "y": 0.81 },
+      "streetViewImage": "./assets/streets/france_marseille.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "프랑스가 서유럽 대서양(서안 해양성)과 남부 지중해(지중해성)를 모두 끼고 있어 나타나는 가장 두드러진 특징은?",
+        "choices": ["전국 어디서나 극지 기후", "지역마다 다양한 기후와 생활", "일 년 내내 비가 오지 않음", "국토 전체가 열대 우림"],
+        "answer": 1,
+        "explanation": "프랑스는 북서부의 온난 습윤한 서안 해양성 기후와 남부의 여름이 고온 건조한 지중해성 기후가 공존해 문화가 다채롭습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_france_marseille_1",
+          "name": "노트르담 드 라 가르드 성당",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.22, "y": 0.38 },
+          "photoImage": "./assets/treasures/france_marseille_1.jpg",
+          "caption": "지중해 항구 도시 마르세유의 바다를 내려다보며 선원들의 안전을 기원하던 성당",
+          "quiz": {
+            "question": "마르세유 항구가 고대 그리스 시대부터 오늘날까지 지중해 최대 무역항 중 하나로 번성한 이유는?",
+            "choices": ["연중 얼음이 어는 한랭 항구", "배가 들어올 수 없는 얕은 갯벌", "천연 양항과 지중해 해상 요지", "내륙 깊숙한 사막 호수 입지"],
+            "answer": 2,
+            "explanation": "마르세유는 지중해 연안의 천연 항구이자 유럽·북아프리카·아시아를 잇는 해상 교역로의 관문으로 발전했습니다."
+          }
+        },
+        {
+          "id": "europe_france_marseille_2",
+          "name": "마르세유 구항구",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.48 },
+          "photoImage": "./assets/treasures/france_marseille_2.jpg",
+          "caption": "수천 척의 배와 해산물 시장이 어우러진 마르세유의 오랜 심장부",
+          "quiz": {
+            "question": "지중해성 기후가 나타나는 프랑스 남부 마르세유 주변에서 여름철 강한 햇빛을 이용해 널리 재배하는 작물은?",
+            "choices": ["추위에 강한 순무·호밀", "열대 고무나무와 카카오", "고산 지대 감자와 보리", "올리브와 포도 등 수목 작물"],
+            "answer": 3,
+            "explanation": "여름에 고온 건조하고 겨울에 온난 습윤한 지중해성 기후에서는 뿌리가 깊은 올리브·포도·오렌지 재배가 발달합니다."
+          }
+        },
+        {
+          "id": "europe_france_marseille_3",
+          "name": "부야베스",
+          "type": "특산물",
+          "streetPos": { "x": 0.81, "y": 0.62 },
+          "photoImage": "./assets/treasures/france_marseille_3.jpg",
+          "caption": "지중해에서 잡은 다양한 생선과 해산물을 사프란·허브와 함께 푹 끓여 낸 항구 전통 스튜",
+          "quiz": {
+            "question": "항구 도시 마르세유에서 여러 종류의 해산물을 한꺼번에 끓여 먹는 부야베스가 발달한 배경은?",
+            "choices": ["어부들이 팔고 남은 생선 활용", "바다에서 생선이 잡히지 않아서", "육지 가축 사육이 금지되어서", "소금과 향신료가 전혀 없어서"],
+            "answer": 0,
+            "explanation": "마르세유 어부들이 시장에 팔고 남은 작은 생선과 해산물을 모아 끓여 먹던 소박한 식문화가 오늘날 세계적인 요리로 발전했습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nice",
+      "name": "니스",
+      "region": "코트다쥐르",
+      "mapPos": { "x": 0.83, "y": 0.78 },
+      "streetViewImage": "./assets/streets/france_nice.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "프랑스 남부 코트다쥐르(니스 일대)가 세계적인 휴양지로 사랑받으며 지역 경제를 이끄는 주요 산업은?",
+        "choices": ["중화학 철강 제련업", "온화한 기후 기반 관광 산업", "원목 벌목 및 제지업", "석탄·철광석 채굴업"],
+        "answer": 1,
+        "explanation": "니스는 겨울에도 따뜻하고 여름에 맑은 지중해성 기후와 아름다운 해안을 바탕으로 세계적인 관광·휴양 산업이 발달했습니다."
+      },
+      "treasures": [
+        {
+          "id": "europe_france_nice_1",
+          "name": "영국인 산책로",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.46 },
+          "photoImage": "./assets/treasures/france_nice_1.jpg",
+          "caption": "푸른 지중해 해변을 따라 7km가량 길게 이어진 니스의 대표 해안 산책로",
+          "quiz": {
+            "question": "19세기 추운 북유럽과 영국 귀족들이 겨울을 피해 니스로 몰려들어 산책로를 만든 기후적 배경은?",
+            "choices": ["여름철 폭우가 쏟아지는 기후", "일 년 내내 영하의 혹한 기후", "겨울에도 따뜻하고 맑은 기후", "사막 모래폭풍이 부는 기후"],
+            "answer": 2,
+            "explanation": "지중해성 기후인 니스는 겨울에도 햇빛이 풍부하고 온화해 추운 북쪽 지역 사람들의 겨울 휴양지로 크게 각광받았습니다."
+          }
+        },
+        {
+          "id": "europe_france_nice_2",
+          "name": "니스 구시가지(카슬 힐)",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.44 },
+          "photoImage": "./assets/treasures/france_nice_2.jpg",
+          "caption": "따뜻한 파스텔톤 건물과 좁은 골목이 지중해 햇살과 어우러진 니스의 옛 도심",
+          "quiz": {
+            "question": "지중해 연안의 니스 전통 가옥들이 두꺼운 돌벽과 작은 창문, 밝은 색 외벽을 많이 사용하는 이유는?",
+            "choices": ["강한 겨울 눈보라를 견디려", "지진으로 건물이 무너지는 걸 막아", "습한 정글의 곰팡이를 막으려", "여름의 뜨거운 햇빛과 열 차단"],
+            "answer": 3,
+            "explanation": "여름에 햇볕이 강렬하고 건조한 지중해 지역에서는 열기를 막기 위해 두꺼운 벽과 작은 창문, 햇빛을 반사하는 밝은 색 외벽이 발달했습니다."
+          }
+        },
+        {
+          "id": "europe_france_nice_3",
+          "name": "니스 샐러드",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/france_nice_3.jpg",
+          "caption": "신선한 토마토, 올리브, 참치, 삶은 달걀에 올리브유를 곁들이는 니스의 대표 지중해 요리",
+          "quiz": {
+            "question": "니스 샐러드에 듬뿍 들어가는 올리브와 토마토가 지중해 연안 식단에 빠지지 않는 이유는?",
+            "choices": ["지중해 햇살에서 잘 자라는 작물", "차가운 빙하 아래에서 자라서", "열대 밀림 속에만 자라는 식재료", "수입에만 의존하는 희귀 식품"],
+            "answer": 0,
+            "explanation": "풍부한 일조량 덕분에 재배되는 올리브와 신선한 채소, 지중해의 해산물이 결합해 건강한 지중해식 식단이 탄생했습니다."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "id": "africa_kenya",
+  "continent": "africa",
+  "country": "케냐",
+  "flagImage": "./assets/flags/ke.svg",
+  "worldPos": { "x": 58.2, "y": 53.0 },
+  "heroImage": "./assets/streets/kenya_nairobi.jpg",
+  "mapImage": "./assets/maps/africa_kenya_map.jpg",
+  "subtitle": "적도의 고원 사바나와 야생 동물, 동아프리카의 중심국",
+  "cities": [
+    {
+      "id": "nairobi",
+      "name": "나이로비",
+      "region": "중부 고원",
+      "mapPos": { "x": 0.48, "y": 0.59 },
+      "streetViewImage": "./assets/streets/kenya_nairobi.jpg",
+      "entryQuiz": {
+        "category": "정치",
+        "question": "케냐의 수도 나이로비에 본부를 두고 지구촌 기후 변화와 생물 다양성 보호를 이끄는 유엔(UN) 전문 기구는?",
+        "choices": ["유엔식량농업기구", "유엔환경계획(UNEP)", "국제통화기금(IMF)", "세계보건기구(WHO)"],
+        "answer": 1,
+        "explanation": "나이로비에는 유엔환경계획(UNEP) 본부가 위치해 있어 아프리카와 전 세계 환경 보전 정책의 중심 역할을 하고 있습니다."
+      },
+      "treasures": [
+        {
+          "id": "africa_kenya_nairobi_1",
+          "name": "나이로비 국립공원",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.44 },
+          "photoImage": "./assets/treasures/kenya_nairobi_1.jpg",
+          "caption": "고층 빌딩 스카이라인을 배경으로 사자와 기린이 자유롭게 뛰어노는 세계 유일의 도심 사파리 공원",
+          "quiz": {
+            "question": "적도 바로 근처에 위치한 케냐 나이로비가 덥기만 한 열대 우림이 아니라 선선한 날씨를 유지하는 지리적 이유는?",
+            "choices": ["남극의 찬 바람이 불어와서", "일 년 내내 태풍이 불기 때문", "해발 1,600m 이상의 고원 지대", "지하 빙하가 도시 아래 있어서"],
+            "answer": 2,
+            "explanation": "나이로비는 적도 부근이지만 해발 고도가 약 1,700m에 달하는 동아프리카 고원에 자리해 연중 봄처럼 쾌적한 열대 고산 기후가 나타납니다."
+          }
+        },
+        {
+          "id": "africa_kenya_nairobi_2",
+          "name": "기린 센터",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.46 },
+          "photoImage": "./assets/treasures/kenya_nairobi_2.jpg",
+          "caption": "멸종 위기에 놓였던 로스차일드 기린을 보호하고 학생들에게 생태 교육을 제공하는 보전 센터",
+          "quiz": {
+            "question": "케냐 정부가 밀렵을 엄격히 금지하고 국립공원과 보호 센터를 운영하는 가장 큰 목적은?",
+            "choices": ["야생 동물을 모두 해외로 수출", "도시 내 모든 나무를 베어내려", "사바나 초원을 사막으로 바꾸려", "생태계 보전과 지속 가능한 관광"],
+            "answer": 3,
+            "explanation": "야생 동물은 케냐 생태계의 핵심이자 세계인이 찾는 소중한 관광 자원이므로, 보호 정책과 생태 관광을 함께 추진하고 있습니다."
+          }
+        },
+        {
+          "id": "africa_kenya_nairobi_3",
+          "name": "케냐 AA 커피",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/kenya_nairobi_3.jpg",
+          "caption": "화산재 토양과 적도 고원 지대의 서늘한 일교차 속에서 자란 세계 최고급 아라비카 커피",
+          "quiz": {
+            "question": "케냐의 고원 지대에서 상큼한 향미를 지닌 고급 커피가 잘 재배되는 자연환경 조건은?",
+            "choices": ["적절한 강수량과 서늘한 고원", "바닷물이 닿는 짠 갯벌 토양", "영하 20도의 한랭 빙하 기후", "비가 전혀 오지 않는 사막 모래"],
+            "answer": 0,
+            "explanation": "열대 고산 지역은 서리가 내리지 않으면서도 기온이 너무 높지 않고 비옥한 화산재 토양을 갖추어 고품질 커피 재배에 최적입니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "maasai_mara",
+      "name": "마사이마라",
+      "region": "서남부 사바나",
+      "mapPos": { "x": 0.34, "y": 0.65 },
+      "streetViewImage": "./assets/streets/kenya_maasaimara.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "키 큰 풀과 드문드문 자라는 아카시아 나무가 펼쳐져 있으며, 건기와 우기가 뚜렷한 케냐 마사이마라의 기후·식생 환경은?",
+        "choices": ["한대 침엽수림(타이가)", "열대 사바나 초원", "고산 만년설 빙하", "온대 낙엽 활엽수림"],
+        "answer": 1,
+        "explanation": "마사이마라는 우기와 건기가 교차하는 열대 사바나 기후 지역으로, 넓은 초원에 수많은 초식 동물과 육식 동물이 살아갑니다."
+      },
+      "treasures": [
+        {
+          "id": "africa_kenya_mara_1",
+          "name": "마사이마라 국립보호구",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.44 },
+          "photoImage": "./assets/treasures/kenya_mara_1.jpg",
+          "caption": "매년 건기마다 수백만 마리의 누와 얼룩말이 풀을 찾아 강을 건너는 장관이 펼쳐지는 대초원",
+          "quiz": {
+            "question": "마사이마라의 누와 얼룩말 떼가 매년 특정 시기에 국경을 넘어 대규모 대이동을 하는 가장 큰 이유는?",
+            "choices": ["겨울 눈보라를 피해 동굴로 이동", "사막의 뜨거운 온천을 찾아서", "우기에 맞춰 새로운 풀과 물 탐색", "바다에서 물고기를 잡기 위해"],
+            "answer": 2,
+            "explanation": "사바나 기후는 건기와 우기가 뚜렷해, 초식 동물들이 비가 내리며 푸른 풀이 자라는 지역을 따라 주기적으로 대이동을 합니다."
+          }
+        },
+        {
+          "id": "africa_kenya_mara_2",
+          "name": "마사이족 전통 마을",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.48 },
+          "photoImage": "./assets/treasures/kenya_mara_2.jpg",
+          "caption": "사바나 초원에서 소를 기르며 자연과 조화를 이루어 살아온 마사이족의 전통 가옥(보마)",
+          "quiz": {
+            "question": "전통적으로 마사이족이 붉은 천(슈카)을 두르고 나뭇가지와 소똥·진흙으로 둥근 집을 짓는 생활과 관련된 환경은?",
+            "choices": ["통나무가 넘치는 극지 침엽수림", "얼음이 풍부한 남극 대륙", "대리석이 많은 지중해 산지", "목축 중심의 사바나 초원 생활"],
+            "answer": 3,
+            "explanation": "마사이족은 소 떼를 돌보며 이동하는 목축 생활에 맞춰 주변 초원에서 구하기 쉬운 나뭇가지와 흙으로 실용적인 가옥을 지었습니다."
+          }
+        },
+        {
+          "id": "africa_kenya_mara_3",
+          "name": "마사이 비즈 공예",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/kenya_mara_3.jpg",
+          "caption": "화려한 원색 구슬을 엮어 만든 목걸이와 팔찌로, 마사이족 공동체의 자립을 돕는 수공예품",
+          "quiz": {
+            "question": "마사이족 여성들이 제작한 비즈 공예품이 사파리 관광객들에게 판매되며 지역 사회에 주는 긍정적 효과는?",
+            "choices": ["전통 계승과 주민 소득 향상", "가축 사육의 전면 금지", "모든 초원 지역의 콘크리트화", "외부 관광객의 마을 출입 차단"],
+            "answer": 0,
+            "explanation": "전통 수공예품을 공정하게 거래하고 관광과 연계하면 고유 문화를 지키면서도 지역 주민의 경제적 자립을 도울 수 있습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mombasa",
+      "name": "몸바사",
+      "region": "인도양 해안",
+      "mapPos": { "x": 0.72, "y": 0.78 },
+      "streetViewImage": "./assets/streets/kenya_mombasa.jpg",
+      "entryQuiz": {
+        "category": "경제",
+        "question": "케냐의 제2도시이자, 내륙의 케냐는 물론 주변 내륙국들의 수출입 화물이 인도양으로 나가는 핵심 무역 관문 도시는?",
+        "choices": ["나쿠루", "몸바사", "키수무", "엘도레트"],
+        "answer": 1,
+        "explanation": "몸바사는 동아프리카 최대의 인도양 항구 도시로, 케냐와 우간다 등 주변 내륙 국가의 해상 무역을 담당하는 경제 요충지입니다."
+      },
+      "treasures": [
+        {
+          "id": "africa_kenya_mombasa_1",
+          "name": "포트 지저스 요새",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.44 },
+          "photoImage": "./assets/treasures/kenya_mombasa_1.jpg",
+          "caption": "16세기 포르투갈이 인도양 무역로를 장악하기 위해 산호석으로 세운 해안 요새",
+          "quiz": {
+            "question": "몸바사에 포르투갈·아랍 세력의 흔적이 남아 있고 '스와힐리 문화'가 형성된 가장 큰 역사적 배경은?",
+            "choices": ["만년설로 고립된 고산 지대", "인적이 전혀 없던 무인도", "인도양 계절풍 해상 교역", "북극 항로를 통한 극지 탐험"],
+            "answer": 2,
+            "explanation": "인도양의 계절풍을 이용해 아랍·인도·유럽 상인들이 동아프리카 해안에 오가면서 아프리카 문화와 아랍 문화가 섞인 스와힐리 문화가 탄생했습니다."
+          }
+        },
+        {
+          "id": "africa_kenya_mombasa_2",
+          "name": "몸바사 상아 아치(투스크)",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.46 },
+          "photoImage": "./assets/treasures/kenya_mombasa_2.jpg",
+          "caption": "케냐 독립을 앞두고 도시 중심 도로 위에 세워진 몸바사의 대표 상징 조형물",
+          "quiz": {
+            "question": "케냐의 주요 수출 산업이자, 몸바사 항구를 통해 유럽 등 전 세계로 팔려 나가는 대표 농산물은?",
+            "choices": ["설탕 단풍나무 시럽", "한랭 지대 연어와 대구", "고산 지대 빙하수", "홍차·커피·절화(장미 등 꽃)"],
+            "answer": 3,
+            "explanation": "케냐는 온난한 고원 기후를 바탕으로 홍차와 커피, 그리고 항공편과 항만을 통해 수출하는 장미 등 화훼(꽃) 산업이 매우 발달했습니다."
+          }
+        },
+        {
+          "id": "africa_kenya_mombasa_3",
+          "name": "스와힐리 해산물 커리",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/kenya_mombasa_3.jpg",
+          "caption": "인도양의 신선한 생선과 코코넛 밀크, 향신료가 어우러진 몸바사 해안의 전통 요리",
+          "quiz": {
+            "question": "몸바사의 음식에 코코넛 밀크와 인도양 향신료가 자연스럽게 쓰이는 지리·문화적 이유는?",
+            "choices": ["열대 해안 환경과 아랍·인도 교류", "고산 지대라 물고기가 없어서", "코코넛이 극지방에서만 자라서", "외국 향신료 수입이 금지되어서"],
+            "answer": 0,
+            "explanation": "해안의 야자수(코코넛)와 풍부한 해산물, 그리고 인도양을 건너온 향신료 교역 문화가 만나 독특한 스와힐리 요리가 탄생했습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nakuru",
+      "name": "나쿠루",
+      "region": "동아프리카 지구대",
+      "mapPos": { "x": 0.43, "y": 0.51 },
+      "streetViewImage": "./assets/streets/kenya_nakuru.jpg",
+      "entryQuiz": {
+        "category": "문화",
+        "question": "케냐 서부에서 탄자니아까지 남북으로 길게 땅이 갈라지며 수많은 호수와 화산을 만들어 낸 거대한 지형은?",
+        "choices": ["히말라야 습곡 산맥", "동아프리카 지구대", "미시시피 삼각주", "피오르 해안 협곡"],
+        "answer": 1,
+        "explanation": "동아프리카 지구대는 대륙 지각이 양쪽으로 갈라지면서 형성된 거대한 단층 지대로, 나쿠루 호수 등 여러 호수와 지열 지대를 만들었습니다."
+      },
+      "treasures": [
+        {
+          "id": "africa_kenya_nakuru_1",
+          "name": "나쿠루 호수 국립공원",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.21, "y": 0.44 },
+          "photoImage": "./assets/treasures/kenya_nakuru_1.jpg",
+          "caption": "호수 물이 분홍빛으로 물들 만큼 수많은 홍학(플라밍고) 떼가 모여드는 지구대 호수",
+          "quiz": {
+            "question": "나쿠루 호수에 수많은 홍학이 모여들어 장관을 이루는 가장 중요한 생태적 조건은?",
+            "choices": ["호수 전체가 얼음으로 덮여서", "고래와 상어가 살고 있어서", "풍부한 조류(먹이)가 자라는 염호", "사람이 만든 인공 수영장이라서"],
+            "answer": 2,
+            "explanation": "나쿠루 호수는 미네랄이 풍부한 알칼리성 호수여서 홍학의 주된 먹이인 남조류(미세 조류)가 폭발적으로 자랍니다."
+          }
+        },
+        {
+          "id": "africa_kenya_nakuru_2",
+          "name": "메넨가이 분화구",
+          "type": "랜드마크",
+          "streetPos": { "x": 0.52, "y": 0.46 },
+          "photoImage": "./assets/treasures/kenya_nakuru_2.jpg",
+          "caption": "동아프리카 지구대의 화산 활동으로 형성된 거대한 칼데라 지형이자 지열 에너지 자원지",
+          "quiz": {
+            "question": "케냐가 화산 지대인 지구대의 땅속 열기를 활용해 적극적으로 생산하고 있는 친환경 전력 에너지는?",
+            "choices": ["원자력 발전", "석탄 화력 발전", "해상 조력 발전", "지열 발전"],
+            "answer": 3,
+            "explanation": "케냐는 동아프리카 지구대의 풍부한 지하 열기를 이용한 지열 발전 선도국으로, 국가 전력의 상당 부분을 친환경 지열로 생산합니다."
+          }
+        },
+        {
+          "id": "africa_kenya_nakuru_3",
+          "name": "케냐 홍차(케리초)",
+          "type": "특산물",
+          "streetPos": { "x": 0.80, "y": 0.62 },
+          "photoImage": "./assets/treasures/kenya_nakuru_3.jpg",
+          "caption": "나쿠루 인근 고원 지대의 구름과 빗물 속에서 자라 세계 수출량 최상위권을 차지하는 홍차",
+          "quiz": {
+            "question": "케냐가 세계적인 홍차 수출 대국으로 자리매김할 수 있었던 자연환경과 역사적 배경은?",
+            "choices": ["고원 기후와 플랜테이션 농업", "사막 오아시스의 소금밭 토양", "일 년 내내 영하의 추운 날씨", "해수면 아래 산호초 지대"],
+            "answer": 0,
+            "explanation": "적도 고원의 온화하고 습윤한 기후와 식민지 시기 도입된 대규모 차 재배(플랜테이션)가 결합해 케냐 홍차 산업이 크게 성장했습니다."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,5 @@
-const REQUIRED_DOMAINS = ['정치', '경제', '사회문화', '역사', '지리·환경'];
-
 const cache = {
   continents: null,
-  caseTypes: null,
   countries: new Map(),
 };
 
@@ -24,54 +21,55 @@ export async function loadContinents() {
   return cache.continents;
 }
 
-export async function loadCaseTypes() {
-  if (cache.caseTypes) return cache.caseTypes;
-  const data = await fetchJson('./data/caseTypes.json');
-  cache.caseTypes = data;
-  return data;
-}
-
 export function validateCountryData(data) {
   if (!data || typeof data.id !== 'string' || typeof data.country !== 'string') {
     throw new Error('국가 데이터 필수 식별자가 누락되었습니다.');
   }
-  if (!Array.isArray(data.options) || data.options.length !== 4) {
-    throw new Error(`${data.id}: options는 정확히 4개여야 합니다.`);
+  if (!data.mapImage) {
+    throw new Error(`${data.id}: mapImage가 누락되었습니다.`);
   }
-  if (!data.mapImage || !data.spawnPos || !Array.isArray(data.suspectPositions) || data.suspectPositions.length !== 4) {
-    throw new Error(`${data.id}: 지도 탐험 필드(mapImage, spawnPos, suspectPositions[4])가 누락되었습니다.`);
-  }
-  if (
-    !Number.isInteger(data.answerIndex) ||
-    data.answerIndex < 0 ||
-    data.answerIndex >= data.options.length
-  ) {
-    throw new Error(`${data.id}: answerIndex가 유효 범위(0~3)를 벗어났습니다.`);
-  }
-  if (!Array.isArray(data.quizzes) || data.quizzes.length !== 5) {
-    throw new Error(`${data.id}: quizzes는 정확히 5개여야 합니다.`);
+  if (!Array.isArray(data.cities) || data.cities.length !== 4) {
+    throw new Error(`${data.id}: cities는 정확히 4개여야 합니다.`);
   }
 
-  const domains = new Set(data.quizzes.map((q) => q.domain));
-  for (const req of REQUIRED_DOMAINS) {
-    if (!domains.has(req)) {
-      throw new Error(`${data.id}: '${req}' 영역 문항이 누락되었습니다.`);
+  data.cities.forEach((city, cIdx) => {
+    if (!city.id || !city.name || !city.mapPos || !city.streetViewImage) {
+      throw new Error(`${data.id} 도시 ${cIdx + 1}: 필수 필드가 누락되었습니다.`);
     }
-  }
+    const eq = city.entryQuiz;
+    if (
+      !eq ||
+      !eq.question ||
+      !Array.isArray(eq.choices) ||
+      eq.choices.length !== 4 ||
+      !Number.isInteger(eq.answer) ||
+      eq.answer < 0 ||
+      eq.answer >= 4
+    ) {
+      throw new Error(`${data.id} ${city.name}: entryQuiz 스키마가 올바르지 않습니다.`);
+    }
 
-  data.quizzes.forEach((q, idx) => {
-    if (!q.poiName || !q.mapPos || typeof q.mapPos.x !== 'number' || typeof q.mapPos.y !== 'number') {
-      throw new Error(`${data.id} 문항 ${idx + 1}: poiName 또는 mapPos가 누락되었습니다.`);
+    if (!Array.isArray(city.treasures) || city.treasures.length !== 3) {
+      throw new Error(`${data.id} ${city.name}: treasures는 정확히 3개여야 합니다.`);
     }
-    if (!Array.isArray(q.choices) || q.choices.length !== 4) {
-      throw new Error(`${data.id} 문항 ${idx + 1}: 보기는 4개여야 합니다.`);
-    }
-    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= 4) {
-      throw new Error(`${data.id} 문항 ${idx + 1}: answer가 0~3 정수가 아닙니다.`);
-    }
-    if (typeof q.hint !== 'string' || q.hint.length > 15) {
-      console.warn(`[경고] ${data.id} 문항 ${idx + 1} 힌트가 15자를 초과합니다: "${q.hint}"`);
-    }
+
+    city.treasures.forEach((tr, tIdx) => {
+      if (!tr.id || !tr.name || !tr.streetPos || !tr.photoImage) {
+        throw new Error(`${data.id} ${city.name} 보물 ${tIdx + 1}: 필수 필드가 누락되었습니다.`);
+      }
+      const tq = tr.quiz;
+      if (
+        !tq ||
+        !tq.question ||
+        !Array.isArray(tq.choices) ||
+        tq.choices.length !== 4 ||
+        !Number.isInteger(tq.answer) ||
+        tq.answer < 0 ||
+        tq.answer >= 4
+      ) {
+        throw new Error(`${data.id} ${city.name} 보물 ${tr.name}: quiz 스키마가 올바르지 않습니다.`);
+      }
+    });
   });
 
   return data;

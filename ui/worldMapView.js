@@ -1,6 +1,5 @@
 import { loadCountry, preloadImages } from '../engine/dataLoader.js';
 import { gameState, VIEWS } from '../engine/gameState.js';
-import { getTitle } from '../engine/scoring.js';
 import { sound } from '../engine/sound.js';
 import { showToast } from '../engine/app.js';
 
@@ -21,14 +20,17 @@ function getClampedTransform(zoom) {
 }
 
 export async function renderWorldMapView(root, state) {
-  const isZoomed = state.view === VIEWS.COUNTRY;
+  const isZoomed = state.view === VIEWS.COUNTRY_SELECT;
   const selectedContinent = isZoomed
     ? state.continents.find((c) => c.id === state.selectedContinentId)
     : null;
 
-  const clearedCount = state.save.clearedCountries.length;
-  const title = getTitle(clearedCount);
+  const foundTreasures = state.save.foundTreasures.length;
   const { transform, invScale } = getClampedTransform(selectedContinent?.zoom);
+  const lastLoc = state.save.lastLocation;
+  const resumeLabel = lastLoc
+    ? `▶ 이어하기 (${lastLoc.countryName}${lastLoc.cityName ? ' · ' + lastLoc.cityName : ''})`
+    : '';
 
   const existingStage = root.querySelector('.world-stage');
   if (!existingStage) {
@@ -45,19 +47,12 @@ export async function renderWorldMapView(root, state) {
         <header class="world-top-hud glass-card">
           <div class="brand-group" id="world-hud-left"></div>
           <div class="hud-actions">
+            <button id="btn-resume-session" class="btn btn-accent btn-sm" style="display: ${lastLoc ? 'inline-flex' : 'none'};">${resumeLabel}</button>
             <div class="stat-pill">
-              <span class="stat-label">달성 도장</span>
-              <strong class="stat-val" id="world-stamp-count">${clearedCount} / 18</strong>
+              <span class="stat-label">보물</span>
+              <strong class="stat-val" id="world-treasure-count">${foundTreasures} / 216</strong>
             </div>
-            <div class="stat-pill">
-              <span class="stat-label">누적 최고</span>
-              <strong class="stat-val" id="world-best-score">${state.save.totalBestScore}점</strong>
-            </div>
-            <div class="stat-pill title-pill">
-              <span class="stat-label">칭호</span>
-              <strong class="stat-val" id="world-title-text">${title}</strong>
-            </div>
-            <button id="btn-summary" class="btn btn-secondary">기록 카드</button>
+            <button id="btn-passport" class="btn btn-secondary">보물 여권</button>
             <button id="btn-mute" class="btn btn-icon" title="효과음">${sound.muted ? '🔇' : '🔊'}</button>
           </div>
         </header>
@@ -66,9 +61,14 @@ export async function renderWorldMapView(root, state) {
       </div>
     `;
 
-    root.querySelector('#btn-summary').addEventListener('click', () => {
+    root.querySelector('#btn-resume-session').addEventListener('click', () => {
       sound.playClick();
-      gameState.goToSummary();
+      gameState.resumeLastSession();
+    });
+
+    root.querySelector('#btn-passport').addEventListener('click', () => {
+      sound.playClick();
+      gameState.goToPassport();
     });
 
     root.querySelector('#btn-mute').addEventListener('click', (e) => {
@@ -81,12 +81,17 @@ export async function renderWorldMapView(root, state) {
       tfEl.style.transform = transform;
       tfEl.style.setProperty('--inv-scale', String(invScale));
     }
-    const stampEl = root.querySelector('#world-stamp-count');
-    const bestEl = root.querySelector('#world-best-score');
-    const titleEl = root.querySelector('#world-title-text');
-    if (stampEl) stampEl.textContent = `${clearedCount} / 18`;
-    if (bestEl) bestEl.textContent = `${state.save.totalBestScore}점`;
-    if (titleEl) titleEl.textContent = title;
+    const trEl = root.querySelector('#world-treasure-count');
+    if (trEl) trEl.textContent = `${foundTreasures} / 216`;
+    const resumeBtn = root.querySelector('#btn-resume-session');
+    if (resumeBtn) {
+      resumeBtn.style.display = lastLoc ? 'inline-flex' : 'none';
+      resumeBtn.textContent = resumeLabel;
+    }
+    const muteBtn = root.querySelector('#btn-mute');
+    if (muteBtn) {
+      muteBtn.textContent = sound.muted ? '🔇' : '🔊';
+    }
   }
 
   const hudLeft = root.querySelector('#world-hud-left');
@@ -95,8 +100,8 @@ export async function renderWorldMapView(root, state) {
 
   if (!isZoomed || !selectedContinent) {
     hudLeft.innerHTML = `
-      <span class="brand-badge">INTERPOL SATELLITE</span>
-      <h1 class="brand-title">월드 파일 18: 5단서 추리 투어</h1>
+      <span class="brand-badge">세계 보물 탐험</span>
+      <h1 class="brand-title">세계 도시 보물 탐험</h1>
     `;
 
     pinsLayer.innerHTML = state.continents
@@ -112,18 +117,14 @@ export async function renderWorldMapView(root, state) {
             <span class="pin-core">${c.emoji}</span>
             <span class="pin-label-box">
               <strong>${c.name}</strong>
-              <small>${c.available ? `도장 ${solved}/3 · 줌인` : '🔒 2단계 예정'}</small>
+              <small>${c.available ? `국가 도장 ${solved}/3 · 줌인` : '🔒 2단계 예정'}</small>
             </span>
           </button>
         `;
       })
       .join('');
 
-    bottomDock.innerHTML = `
-      <div class="world-guide-banner glass-card">
-        <span>🌍 지도 위 <strong>아시아</strong> 대륙 핀을 클릭해 위성 지도로 줌인하세요! (1단계: 대한민국·중국·일본 오픈)</span>
-      </div>
-    `;
+    bottomDock.innerHTML = '';
 
     pinsLayer.querySelectorAll('.continent-pin').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -142,10 +143,10 @@ export async function renderWorldMapView(root, state) {
     return;
   }
 
-  // 줌인 상태 (대륙 -> 3개국 핀 + 하단 사건 브리핑 독)
+  // 아시아 대륙 줌인 상태 -> 3개국 선택
   hudLeft.innerHTML = `
     <button id="btn-zoom-out" class="btn btn-secondary">← 세계 지도로 줌아웃</button>
-    <h1 class="brand-title">${selectedContinent.emoji} ${selectedContinent.name} 지역 위성 관제</h1>
+    <h1 class="brand-title">${selectedContinent.emoji} ${selectedContinent.name} 지역 탐험 본부</h1>
   `;
   hudLeft.querySelector('#btn-zoom-out').addEventListener('click', () => {
     sound.playZoomOut();
@@ -159,16 +160,18 @@ export async function renderWorldMapView(root, state) {
       countries.flatMap((c) => [
         c.heroImage,
         c.mapImage,
-        ...c.quizzes.map((q) => q.poiImage).filter(Boolean),
+        ...c.cities.map((ct) => ct.streetViewImage),
       ])
     );
 
-    if (gameState.state.view !== VIEWS.COUNTRY) return;
+    if (gameState.state.view !== VIEWS.COUNTRY_SELECT) return;
 
     pinsLayer.innerHTML = countries
       .map((country) => {
-        const caseMeta = state.caseTypes[country.caseType] || {};
         const isCleared = state.save.clearedCountries.includes(country.id);
+        const cityClearedCount = country.cities.filter((ct) =>
+          state.save.clearedCities.includes(`${country.id}:${ct.id}`)
+        ).length;
         return `
           <button
             class="world-pin country-pin ${isCleared ? 'is-cleared' : ''}"
@@ -176,10 +179,10 @@ export async function renderWorldMapView(root, state) {
             data-country-id="${country.id}"
           >
             <span class="pin-pulse"></span>
-            <span class="pin-core">${caseMeta.icon || '📍'}</span>
+            <span class="pin-core pin-flag-core"><img src="${country.flagImage}" alt="${country.country} 국기" class="pin-flag-img" /></span>
             <span class="pin-label-box">
               <strong>${country.country}</strong>
-              <small>${isCleared ? '✓ 해결 완료' : caseMeta.label || '사건 발생'}</small>
+              <small>${isCleared ? '★ 국가 정복 완료' : `도시 ${cityClearedCount}/4 · 줌인`}</small>
             </span>
           </button>
         `;
@@ -190,23 +193,29 @@ export async function renderWorldMapView(root, state) {
       <div class="country-dock-grid">
         ${countries
           .map((country) => {
-            const caseMeta = state.caseTypes[country.caseType] || {};
             const isCleared = state.save.clearedCountries.includes(country.id);
-            const bestScore = state.save.countryBestScores[country.id] || 0;
+            const cityClearedCount = country.cities.filter((ct) =>
+              state.save.clearedCities.includes(`${country.id}:${ct.id}`)
+            ).length;
+            const trFoundCount = country.cities.reduce(
+              (acc, ct) =>
+                acc +
+                ct.treasures.filter((tr) => state.save.foundTreasures.includes(tr.id)).length,
+              0
+            );
             return `
               <div class="country-dock-card glass-card">
-                <img src="${caseMeta.propImage || ''}" alt="${country.country}" class="dock-thumb" />
+                <img src="${country.flagImage}" alt="${country.country} 국기" class="dock-flag-img" />
                 <div class="dock-info">
                   <div class="dock-top-row">
                     <strong>${country.country}</strong>
                     <span class="dock-badge ${isCleared ? 'cleared' : ''}">
-                      ${isCleared ? `✓ ${bestScore}점` : caseMeta.label || ''}
+                      ${isCleared ? '★ 완료' : `도시 ${cityClearedCount}/4`}
                     </span>
                   </div>
-                  <p class="dock-prompt">${country.prompt}</p>
                 </div>
                 <button class="btn btn-primary btn-sm dock-go-btn" data-country-id="${country.id}">
-                  ${isCleared ? '재도전' : '출동 →'}
+                  입장 →
                 </button>
               </div>
             `;
@@ -218,8 +227,8 @@ export async function renderWorldMapView(root, state) {
     const enterCountry = (countryId) => {
       const target = loadedCountriesCache.find((c) => c.id === countryId);
       if (!target) return;
-      sound.playClick();
-      gameState.startCase(target);
+      sound.playZoomIn();
+      gameState.enterCountryMap(target);
     };
 
     pinsLayer.querySelectorAll('.country-pin').forEach((btn) => {
