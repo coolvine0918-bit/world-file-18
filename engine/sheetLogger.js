@@ -2,7 +2,8 @@ import { loadSaveData, saveSheetWebhookUrl } from './storage.js';
 
 // 교사용 Google Apps Script 웹 앱 URL을 여기에 직접 붙여넣어 배포하면
 // 학생들이 별도 설정 없이 바로 구글 시트에 성적이 자동 기록됩니다.
-export const DEFAULT_SHEET_WEBHOOK_URL = '';
+export const DEFAULT_SHEET_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbzCgS0w-tOF7JZLoWB2CYYSfNFX-MzqQnKphQwN9MX_vkJa_5RW2Mq3Wu9HAfej-av33Q/exec';
 
 export function getSheetWebhookUrl() {
   try {
