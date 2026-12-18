@@ -233,6 +233,10 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
 
   const isSolved = ts.status === 'solved';
   const mult = getComboMultiplier(currentCombo);
+  const remMs = Math.max(0, (ts.cooldownUntil || 0) - Date.now());
+  const isCooldown = !isSolved && remMs > 0;
+  const cooldownSec = Math.ceil(remMs / 1000);
+  const cooldownPct = Math.round((remMs / 3000) * 100);
 
   modalRoot.innerHTML = `
     <div class="modal-backdrop">
@@ -256,16 +260,16 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
 
           <h2 class="quiz-question">${treasure.quiz.question}</h2>
 
-          <div class="quiz-choices">
+          <div class="quiz-choices ${isCooldown ? 'is-cooldown-locked' : ''}">
             ${treasure.quiz.choices
               .map((choice, idx) => {
                 const isWrong = ts.wrongChoices.includes(idx);
                 const isAnswer = isSolved && idx === treasure.quiz.answer;
                 return `
                   <button
-                    class="choice-btn ${isWrong ? 'is-wrong' : ''} ${isAnswer ? 'is-correct' : ''}"
+                    class="choice-btn ${isWrong ? 'is-wrong' : ''} ${isAnswer ? 'is-correct' : ''} ${isCooldown && !isWrong ? 'is-cooldown' : ''}"
                     data-choice="${idx}"
-                    ${isSolved || isWrong ? 'disabled' : ''}
+                    ${isSolved || isWrong || isCooldown ? 'disabled' : ''}
                   >
                     <span class="choice-num">${idx + 1}</span>
                     <span class="choice-text">${choice}</span>
@@ -274,6 +278,21 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
               })
               .join('')}
           </div>
+
+          ${
+            isCooldown
+              ? `
+              <div id="quiz-cooldown-banner" class="quiz-cooldown-banner">
+                <div class="cooldown-text">
+                  ⏳ <strong>오답 페널티!</strong> <span id="quiz-cooldown-sec">${cooldownSec}</span>초 후 다시 선택할 수 있습니다. (콤보 초기화 · 제트 +3초 가속!)
+                </div>
+                <div class="cooldown-track">
+                  <div id="quiz-cooldown-fill" class="cooldown-fill" style="width: ${cooldownPct}%"></div>
+                </div>
+              </div>
+            `
+              : ''
+          }
 
           ${
             rival
@@ -300,8 +319,8 @@ function renderTreasureZoomModal(modalRoot, city, sess, treasureId, currentCombo
           }
 
           ${
-            !isSolved && ts.attemptsUsed > 0
-              ? `<div class="quiz-feedback is-hint">아쉽습니다! 다른 보기를 선택해보세요. (오답 시 콤보 초기화${ts.rivalEffect ? ` · ${ts.rivalEffect}` : ''})</div>`
+            !isSolved && ts.attemptsUsed > 0 && !isCooldown
+              ? `<div class="quiz-feedback is-hint">잠금이 해제되었습니다! 다른 보기를 신중히 선택하세요. (오답 시 콤보 초기화${ts.rivalEffect ? ` · ${ts.rivalEffect}` : ''})</div>`
               : ''
           }
 
@@ -354,7 +373,7 @@ function renderCityClearModal(modalRoot, country, city, sess) {
           <div>
             <span class="domain-badge">${country.country} · ${city.name}</span>
             <h2 class="clear-title">🏆 도시 보물 3개 모두 획득!</h2>
-            <p class="clear-sub">소요 시간 ${formatDuration(res.elapsedSeconds)}</p>
+            <p class="clear-sub">소요 시간 ${formatDuration(res.elapsedSeconds)} · 첫 시도 정답률 ${res.firstTryRate ?? 100}% · 오답 ${res.totalWrongCount ?? 0}회</p>
           </div>
           <div class="rank-stamp rank-${res.rank}">
             <span>등급</span>

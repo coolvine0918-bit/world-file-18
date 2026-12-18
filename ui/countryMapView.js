@@ -14,7 +14,7 @@ export function renderCountryMapView(root, modalRoot, state) {
     rivalCurrentCityName: '',
     rivalCityProgress: {},
     rivalClaimedCities: new Set(),
-    secondsUntilNextTreasure: 15,
+    secondsUntilNextTreasure: 8,
     stepProgress: 0,
     statusText: '🤖 제트가 탐색을 준비하고 있습니다...',
     isFinished: false,
@@ -211,8 +211,11 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
 
   const eq = city.entryQuiz;
   const qs = sess.entryQuizState;
-  const remaining = Math.max(0, 3 - qs.wrongChoices.length);
-  const heartsHtml = Array.from({ length: 3 }, (_, i) => (i < remaining ? '❤️' : '🤍')).join('');
+  const wrongCount = qs.wrongChoices.length;
+  const remMs = Math.max(0, (qs.cooldownUntil || 0) - Date.now());
+  const isCooldown = qs.status === 'pending' && remMs > 0;
+  const cooldownSec = Math.ceil(remMs / 1000);
+  const cooldownPct = Math.round((remMs / 3000) * 100);
 
   modalRoot.innerHTML = `
     <div class="modal-backdrop">
@@ -222,21 +225,23 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             <span class="domain-badge">${ac.data.country} · ${eq.category}</span>
             <span class="target-badge">${city.name} 입장 관문</span>
           </div>
-          <div class="hearts-pill" title="남은 기회">기회 ${heartsHtml} (${remaining}/3)</div>
+          <div class="hearts-pill ${wrongCount > 0 ? 'has-wrong' : ''}" title="오답 시 3초 잠금 페널티">
+            ${wrongCount === 0 ? '⏳ 오답 시 3초 잠금' : `⚠️ 오답 ${wrongCount}회`}
+          </div>
         </div>
 
         <h2 class="quiz-question">${eq.question}</h2>
 
-        <div class="quiz-choices">
+        <div class="quiz-choices ${isCooldown ? 'is-cooldown-locked' : ''}">
           ${eq.choices
             .map((choice, idx) => {
               const isWrong = qs.wrongChoices.includes(idx);
               const isAnswer = qs.status !== 'pending' && idx === eq.answer;
               return `
                 <button
-                  class="choice-btn ${isWrong ? 'is-wrong' : ''} ${isAnswer ? 'is-correct' : ''}"
+                  class="choice-btn ${isWrong ? 'is-wrong' : ''} ${isAnswer ? 'is-correct' : ''} ${isCooldown && !isWrong ? 'is-cooldown' : ''}"
                   data-choice="${idx}"
-                  ${qs.status !== 'pending' || isWrong ? 'disabled' : ''}
+                  ${qs.status !== 'pending' || isWrong || isCooldown ? 'disabled' : ''}
                 >
                   <span class="choice-num">${idx + 1}</span>
                   <span class="choice-text">${choice}</span>
@@ -245,6 +250,21 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             })
             .join('')}
         </div>
+
+        ${
+          isCooldown
+            ? `
+            <div id="quiz-cooldown-banner" class="quiz-cooldown-banner">
+              <div class="cooldown-text">
+                ⏳ <strong>오답 페널티!</strong> <span id="quiz-cooldown-sec">${cooldownSec}</span>초 후 다시 선택할 수 있습니다. (제트 +3초 가속!)
+              </div>
+              <div class="cooldown-track">
+                <div id="quiz-cooldown-fill" class="cooldown-fill" style="width: ${cooldownPct}%"></div>
+              </div>
+            </div>
+          `
+            : ''
+        }
 
         <div id="modal-rival-bar" class="modal-rival-bar ${rival.isReadingGrace ? 'is-grace' : ''} ${rival.isStunned ? 'is-stunned' : ''}">
           <div class="modal-rival-row">
@@ -267,8 +287,8 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
         </div>
 
         ${
-          qs.status === 'pending' && qs.attemptsUsed > 0
-            ? `<div class="quiz-feedback is-hint">오답입니다! 다시 선택해보세요.${qs.rivalEffect ? ` (${qs.rivalEffect})` : ''}</div>`
+          qs.status === 'pending' && qs.attemptsUsed > 0 && !isCooldown
+            ? `<div class="quiz-feedback is-hint">잠금이 해제되었습니다! 신중하게 다시 선택해보세요.${qs.rivalEffect ? ` (${qs.rivalEffect})` : ''}</div>`
             : ''
         }
 
@@ -285,20 +305,6 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             <div class="quiz-feedback is-success">📘 ${eq.explanation}</div>
             <div class="modal-footer">
               <button id="btn-enter-street" class="btn btn-primary btn-lg">${city.name} 거리뷰로 입장 →</button>
-            </div>
-          `
-            : ''
-        }
-
-        ${
-          qs.status === 'failed'
-            ? `
-            <div class="quiz-feedback is-fail">
-              기회를 모두 사용했습니다. 정답은 <strong>${eq.choices[eq.answer]}</strong>입니다.<br/>
-              <small>${eq.explanation}</small>
-            </div>
-            <div class="modal-footer">
-              <button id="btn-close-entry" class="btn btn-secondary">나라 지도로 돌아가기 (재도전 가능)</button>
             </div>
           `
             : ''

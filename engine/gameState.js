@@ -28,6 +28,33 @@ export const VIEWS = {
   PASSPORT: 'PASSPORT',
 };
 
+const QUIZ_COOLDOWN_MS = 3000;
+
+function shuffleQuizChoices(quiz) {
+  if (!quiz || !Array.isArray(quiz.choices)) return;
+  const tagged = quiz.choices.map((text, idx) => ({
+    text,
+    isCorrect: idx === quiz.answer,
+  }));
+  for (let i = tagged.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+  }
+  quiz.choices = tagged.map((item) => item.text);
+  quiz.answer = tagged.findIndex((item) => item.isCorrect);
+}
+
+function cloneAndShuffleCountry(rawCountryData) {
+  const cloned = JSON.parse(JSON.stringify(rawCountryData));
+  cloned.cities.forEach((city) => {
+    shuffleQuizChoices(city.entryQuiz);
+    city.treasures.forEach((tr) => {
+      shuffleQuizChoices(tr.quiz);
+    });
+  });
+  return cloned;
+}
+
 export function makeCityKey(countryId, cityId) {
   return `${countryId}:${cityId}`;
 }
@@ -88,6 +115,7 @@ class GameStateManager {
   constructor() {
     this.listeners = new Set();
     this.cityTimerId = null;
+    this.cooldownTimerId = null;
     this.rivalEngine = null;
     this.quizOpenedAt = 0;
     this.toastCallback = null;
@@ -156,6 +184,35 @@ class GameStateManager {
     }
   }
 
+  clearCooldownTimer() {
+    if (this.cooldownTimerId !== null) {
+      clearInterval(this.cooldownTimerId);
+      this.cooldownTimerId = null;
+    }
+  }
+
+  startQuizCooldown(quizState, ms = QUIZ_COOLDOWN_MS) {
+    this.clearCooldownTimer();
+    if (!quizState) return;
+    if (!quizState.cooldownUntil || quizState.cooldownUntil <= Date.now()) {
+      quizState.cooldownUntil = Date.now() + ms;
+    }
+    const updateDom = () => {
+      const remMs = Math.max(0, (quizState.cooldownUntil || 0) - Date.now());
+      const remSec = Math.ceil(remMs / 1000);
+      const secEl = document.getElementById('quiz-cooldown-sec');
+      if (secEl) secEl.textContent = String(remSec);
+      const barEl = document.getElementById('quiz-cooldown-fill');
+      if (barEl) barEl.style.width = `${Math.round((remMs / QUIZ_COOLDOWN_MS) * 100)}%`;
+      if (remMs <= 0) {
+        this.clearCooldownTimer();
+        quizState.cooldownUntil = 0;
+        this.notify();
+      }
+    };
+    this.cooldownTimerId = setInterval(updateDom, 150);
+  }
+
   stopRival() {
     if (this.rivalEngine) {
       this.rivalEngine.stop();
@@ -172,6 +229,7 @@ class GameStateManager {
 
   goToContinents() {
     this.clearCityTimer();
+    this.clearCooldownTimer();
     this.stopRival();
     this.state.view = VIEWS.CONTINENT;
     this.state.activeCountry = null;
@@ -182,6 +240,7 @@ class GameStateManager {
 
   goToCountrySelect(continentId) {
     this.clearCityTimer();
+    this.clearCooldownTimer();
     this.stopRival();
     this.state.selectedContinentId = continentId;
     this.state.view = VIEWS.COUNTRY_SELECT;
@@ -193,6 +252,7 @@ class GameStateManager {
 
   goToPassport() {
     this.clearCityTimer();
+    this.clearCooldownTimer();
     this.stopRival();
     this.state.save = loadSaveData();
     this.state.view = VIEWS.PASSPORT;
@@ -200,9 +260,11 @@ class GameStateManager {
     this.notify();
   }
 
-  enterCountryMap(countryData) {
+  enterCountryMap(rawCountryData) {
     this.clearCityTimer();
+    this.clearCooldownTimer();
     this.stopRival();
+    const countryData = cloneAndShuffleCountry(rawCountryData);
     preloadImages([
       countryData.mapImage,
       ...countryData.cities.map((c) => c.streetViewImage),
@@ -229,9 +291,10 @@ class GameStateManager {
           savedReward ||
           (isUnlocked ? { keyType: 'silver', label: '해금 완료', icon: '🔓', points: 200 } : null),
         entryQuizState: {
-          status: isUnlocked ? 'solved' : 'pending', // 'pending' | 'solved' | 'failed'
+          status: isUnlocked ? 'solved' : 'pending', // 'pending' | 'solved'
           attemptsUsed: 0,
           wrongChoices: [],
+          cooldownUntil: 0,
         },
         treasureStates: Object.fromEntries(
           city.treasures.map((tr) => {
@@ -243,6 +306,7 @@ class GameStateManager {
                 status: alreadyFound ? 'solved' : 'pending',
                 wrongChoices: [],
                 attemptsUsed: 0,
+                cooldownUntil: 0,
                 points: alreadyFound ? (savedPts > 0 ? savedPts : 200) : 0,
               },
             ];
@@ -348,18 +412,16 @@ class GameStateManager {
       this.enterCityStreet(cityId);
       return;
     }
-    // 이전 3회 실패 상태였으면 재도전 초기화
-    if (sess.entryQuizState.status === 'failed') {
-      sess.entryQuizState = {
-        status: 'pending',
-        attemptsUsed: 0,
-        wrongChoices: [],
-      };
-    }
     ac.openEntryCityId = cityId;
     this.quizOpenedAt = Date.now();
-    this.rivalEngine?.triggerReadingGrace(3);
+    const graceSec = this.state.rivalDifficulty === 'hard' ? 0 : 1;
+    if (graceSec > 0) {
+      this.rivalEngine?.triggerReadingGrace(graceSec);
+    }
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
+    if (sess.entryQuizState.cooldownUntil > Date.now()) {
+      this.startQuizCooldown(sess.entryQuizState);
+    }
     sound.playClick();
     this.notify();
   }
@@ -367,6 +429,7 @@ class GameStateManager {
   closeEntryQuiz() {
     const ac = this.state.activeCountry;
     if (!ac) return;
+    this.clearCooldownTimer();
     ac.openEntryCityId = null;
     this.rivalEngine?.clearReadingGrace();
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
@@ -382,15 +445,18 @@ class GameStateManager {
 
     const eq = sess.entryQuizState;
     if (eq.status !== 'pending' || eq.wrongChoices.includes(choiceIndex)) return null;
+    if (eq.cooldownUntil && Date.now() < eq.cooldownUntil) return null;
 
     const isCorrect = choiceIndex === city.entryQuiz.answer;
     if (isCorrect) {
       eq.attemptsUsed += 1;
       eq.status = 'solved';
+      eq.cooldownUntil = 0;
+      this.clearCooldownTimer();
       const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
-      if (solveSec <= 6) {
-        this.rivalEngine?.delayRival(4, '⚡ 빠르네! 제트가 4초 주춤했다!');
-        eq.rivalEffect = '⚡ 스피드 돌파! 제트 4초 지연';
+      if (eq.attemptsUsed === 1 && solveSec <= 5) {
+        this.rivalEngine?.delayRival(2, '⚡ 빠르네! 제트가 2초 주춤했다!');
+        eq.rivalEffect = '⚡ 스피드 돌파! 제트 2초 지연';
       } else {
         eq.rivalEffect = '';
       }
@@ -410,16 +476,11 @@ class GameStateManager {
     this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
     eq.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
-    if (eq.attemptsUsed >= 3) {
-      eq.status = 'failed';
-      sound.playWrong();
-      this.notify();
-      return { outcome: 'failed' };
-    }
+    this.startQuizCooldown(eq, QUIZ_COOLDOWN_MS);
 
     sound.playWrong();
     this.notify();
-    return { outcome: 'retry', remaining: 3 - eq.attemptsUsed };
+    return { outcome: 'cooldown', cooldownMs: QUIZ_COOLDOWN_MS };
   }
 
   enterCityStreet(cityId) {
@@ -428,6 +489,7 @@ class GameStateManager {
     const sess = ac.citySessions[cityId];
     if (!sess || !sess.unlocked) return;
 
+    this.clearCooldownTimer();
     ac.openEntryCityId = null;
     ac.openTreasureId = null;
     this.state.activeCityId = cityId;
@@ -436,16 +498,18 @@ class GameStateManager {
     this.rivalEngine?.prioritizeCity(cityId);
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
 
-    // 이미 클리어된 도시 재탐험 시 보물 상태 리셋해서 다시 즐길 수 있게 지원
+    // 이미 클리어된 도시 재탐험 시 보물 상태와 보기 순서를 리셋해서 다시 즐길 수 있게 지원
     const city = ac.data.cities.find((c) => c.id === cityId);
     if (sess.cleared) {
       sess.elapsedSeconds = 0;
       sess.clearResult = null;
       city.treasures.forEach((tr) => {
+        shuffleQuizChoices(tr.quiz);
         sess.treasureStates[tr.id] = {
           status: 'pending',
           wrongChoices: [],
           attemptsUsed: 0,
+          cooldownUntil: 0,
           points: 0,
         };
       });
@@ -488,6 +552,7 @@ class GameStateManager {
 
   backToCountryMap() {
     this.clearCityTimer();
+    this.clearCooldownTimer();
     if (!this.state.activeCountry) {
       this.goToContinents();
       return;
@@ -590,8 +655,14 @@ class GameStateManager {
     const ts = sess.treasureStates?.[treasureId];
     if (ts && ts.status !== 'solved') {
       this.quizOpenedAt = Date.now();
-      this.rivalEngine?.triggerReadingGrace(3);
+      const graceSec = this.state.rivalDifficulty === 'hard' ? 0 : 1;
+      if (graceSec > 0) {
+        this.rivalEngine?.triggerReadingGrace(graceSec);
+      }
       this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
+      if (ts.cooldownUntil > Date.now()) {
+        this.startQuizCooldown(ts);
+      }
     }
     sound.playClick();
     this.notify();
@@ -600,6 +671,7 @@ class GameStateManager {
   closeTreasureQuiz() {
     const ac = this.state.activeCountry;
     if (!ac) return;
+    this.clearCooldownTimer();
     const cityId = this.state.activeCityId;
     const sess = ac.citySessions[cityId];
     ac.openTreasureId = null;
@@ -622,26 +694,31 @@ class GameStateManager {
     if (!treasure || !ts || ts.status === 'solved' || ts.wrongChoices.includes(choiceIndex)) {
       return null;
     }
+    if (ts.cooldownUntil && Date.now() < ts.cooldownUntil) {
+      return null;
+    }
 
     const isCorrect = choiceIndex === treasure.quiz.answer;
     if (isCorrect) {
       ts.attemptsUsed += 1;
       ts.status = 'solved';
+      ts.cooldownUntil = 0;
+      this.clearCooldownTimer();
       this.state.combo += 1;
       if (this.state.combo > this.state.maxSessionCombo) {
         this.state.maxSessionCombo = this.state.combo;
       }
       const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
-      if (solveSec <= 6) {
-        this.rivalEngine?.delayRival(4, '⚡ 스피드 돌파! 제트가 4초 주춤했다!');
-        ts.rivalEffect = '⚡ 스피드 돌파! 제트 4초 지연';
+      if (ts.attemptsUsed === 1 && solveSec <= 5) {
+        this.rivalEngine?.delayRival(2, '⚡ 스피드 돌파! 제트가 2초 주춤했다!');
+        ts.rivalEffect = '⚡ 스피드 돌파! 제트 2초 지연';
       } else {
         ts.rivalEffect = '';
       }
       this.rivalEngine?.clearReadingGrace();
       const playerSolvedCount = Object.values(sess.treasureStates).filter((s) => s.status === 'solved').length;
       const rivalCityCount = this.rivalEngine?.rivalCityProgress?.[cityId] || 0;
-      const firstClaimBonus = playerSolvedCount > rivalCityCount ? 150 : 0;
+      const firstClaimBonus = ts.attemptsUsed === 1 && playerSolvedCount > rivalCityCount ? 150 : 0;
       this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
 
       const basePts = calculateTreasurePoints({
@@ -663,9 +740,10 @@ class GameStateManager {
     this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
     ts.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
+    this.startQuizCooldown(ts, QUIZ_COOLDOWN_MS);
     sound.playWrong();
     this.notify();
-    return { outcome: 'retry' };
+    return { outcome: 'cooldown', cooldownMs: QUIZ_COOLDOWN_MS };
   }
 
   checkAndCompleteCity(cityId) {
@@ -687,11 +765,26 @@ class GameStateManager {
       0
     );
 
+    const entryWrongCount = sess.entryQuizState?.wrongChoices?.length || 0;
+    const treasureWrongCount = city.treasures.reduce(
+      (sum, t) => sum + (sess.treasureStates[t.id]?.wrongChoices?.length || 0),
+      0
+    );
+    const totalWrongCount = entryWrongCount + treasureWrongCount;
+
+    const entryFirstTry = sess.entryQuizState?.attemptsUsed === 1 ? 1 : 0;
+    const treasureFirstTry = city.treasures.filter(
+      (t) => sess.treasureStates[t.id]?.attemptsUsed === 1
+    ).length;
+    const firstTryRate = Math.round(((entryFirstTry + treasureFirstTry) / (1 + city.treasures.length)) * 100);
+
     const breakdown = calculateCityClearBreakdown({
       entryKeyPoints: sess.entryReward?.points || 200,
       treasurePointsTotal,
       elapsedSeconds: sess.elapsedSeconds,
       wonRivalFlag,
+      totalWrongCount,
+      firstTryRate,
     });
 
     sess.cleared = true;

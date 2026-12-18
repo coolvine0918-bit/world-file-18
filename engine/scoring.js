@@ -3,9 +3,12 @@ export function getEntryKeyReward(attemptsUsed) {
     return { keyType: 'gold', label: '골드 키', icon: '🥇', points: 300 };
   }
   if (attemptsUsed === 2) {
-    return { keyType: 'silver', label: '실버 키', icon: '🥈', points: 200 };
+    return { keyType: 'silver', label: '실버 키', icon: '🥈', points: 150 };
   }
-  return { keyType: 'bronze', label: '브론즈 키', icon: '🥉', points: 100 };
+  if (attemptsUsed === 3) {
+    return { keyType: 'bronze', label: '브론즈 키', icon: '🥉', points: 50 };
+  }
+  return { keyType: 'bronze', label: '통과 키', icon: '🔑', points: 0 };
 }
 
 export function getComboMultiplier(combo) {
@@ -16,7 +19,12 @@ export function getComboMultiplier(combo) {
 }
 
 export function calculateTreasurePoints({ combo, attemptsUsed }) {
-  const base = Math.max(80, 200 - Math.max(0, attemptsUsed - 1) * 40);
+  let base = 0;
+  if (attemptsUsed <= 1) base = 200;
+  else if (attemptsUsed === 2) base = 100;
+  else if (attemptsUsed === 3) base = 40;
+  else base = 0;
+
   const mult = getComboMultiplier(combo);
   return Math.round(base * mult);
 }
@@ -26,15 +34,21 @@ export function calculateCityClearBreakdown({
   treasurePointsTotal = 0,
   elapsedSeconds = 0,
   wonRivalFlag = false,
+  totalWrongCount = 0,
+  firstTryRate = 100,
 }) {
   const speedBonus = elapsedSeconds <= 60 ? Math.max(0, Math.round((60 - elapsedSeconds) * 4)) : 0;
   const rivalFlagBonus = wonRivalFlag ? 300 : 0;
   const totalScore = entryKeyPoints + treasurePointsTotal + speedBonus + rivalFlagBonus;
 
   let rank = 'C';
-  if (totalScore >= 1150) rank = 'S';
-  else if (totalScore >= 850) rank = 'A';
-  else if (totalScore >= 600) rank = 'B';
+  if (totalScore >= 1250 && totalWrongCount <= 1 && wonRivalFlag) {
+    rank = 'S';
+  } else if (totalScore >= 900 && totalWrongCount <= 3) {
+    rank = 'A';
+  } else if (totalScore >= 550) {
+    rank = 'B';
+  }
 
   return {
     entryKeyPoints,
@@ -42,6 +56,8 @@ export function calculateCityClearBreakdown({
     speedBonus,
     rivalFlagBonus,
     totalScore,
+    totalWrongCount,
+    firstTryRate,
     rank,
   };
 }

@@ -1,7 +1,7 @@
 export const RIVAL_DIFFICULTIES = {
-  easy: { id: 'easy', label: '쉬움', intervalSec: 24 },
-  normal: { id: 'normal', label: '보통', intervalSec: 15 },
-  hard: { id: 'hard', label: '어려움', intervalSec: 9 },
+  easy: { id: 'easy', label: '쉬움', intervalSec: 12 },
+  normal: { id: 'normal', label: '보통', intervalSec: 8 },
+  hard: { id: 'hard', label: '어려움', intervalSec: 5 },
 };
 
 export function getJetAvatarSvg(className = 'jet-avatar') {
