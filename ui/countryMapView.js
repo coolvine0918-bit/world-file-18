@@ -14,7 +14,7 @@ export function renderCountryMapView(root, modalRoot, state) {
     rivalCurrentCityName: '',
     rivalCityProgress: {},
     rivalClaimedCities: new Set(),
-    secondsUntilNextTreasure: 5,
+    secondsUntilNextTreasure: 8,
     stepProgress: 0,
     statusText: '🤖 부영이가 탐색을 준비하고 있습니다...',
     isFinished: false,
