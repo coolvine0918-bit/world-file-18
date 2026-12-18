@@ -13,7 +13,9 @@ function createEmptySave() {
     maxCombo: 0,
     currentCombo: 0,
     totalBestScore: 0,
-    rivalDifficulty: 'normal',
+    rivalDifficulty: 'hard',
+    studentName: '',
+    sheetWebhookUrl: '',
     lastLocation: null,
     lastSavedAt: null,
     cityEntryRewards: {},
@@ -53,9 +55,9 @@ export function loadSaveData() {
       maxCombo: Number(parsed?.maxCombo) || 0,
       currentCombo: Number(parsed?.currentCombo) || 0,
       totalBestScore: computeTotalBest(cityBestScores),
-      rivalDifficulty: ['easy', 'normal', 'hard'].includes(parsed?.rivalDifficulty)
-        ? parsed.rivalDifficulty
-        : 'normal',
+      rivalDifficulty: 'hard',
+      studentName: typeof parsed?.studentName === 'string' ? parsed.studentName.trim() : '',
+      sheetWebhookUrl: typeof parsed?.sheetWebhookUrl === 'string' ? parsed.sheetWebhookUrl.trim() : '',
       lastLocation:
         parsed?.lastLocation && typeof parsed.lastLocation === 'object'
           ? { ...parsed.lastLocation }
@@ -131,9 +133,21 @@ export function saveCityProgress(cityKey, elapsedSeconds) {
   return writeSaveData(save);
 }
 
-export function saveRivalDifficulty(level) {
+export function saveRivalDifficulty() {
   const save = loadSaveData();
-  save.rivalDifficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
+  save.rivalDifficulty = 'hard';
+  return writeSaveData(save);
+}
+
+export function saveStudentName(name) {
+  const save = loadSaveData();
+  save.studentName = String(name || '').trim();
+  return writeSaveData(save);
+}
+
+export function saveSheetWebhookUrl(url) {
+  const save = loadSaveData();
+  save.sheetWebhookUrl = String(url || '').trim();
   return writeSaveData(save);
 }
 

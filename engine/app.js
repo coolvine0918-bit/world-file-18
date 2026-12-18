@@ -5,6 +5,7 @@ import { renderCountryMapView } from '../ui/countryMapView.js';
 import { renderCityStreetView } from '../ui/cityStreetView.js';
 import { renderPassportView } from '../ui/passportView.js';
 import { renderCelebrationPopup } from '../ui/celebrationPopup.js';
+import { renderNameGateModal } from '../ui/nameGateModal.js';
 import { sound } from './sound.js';
 
 const appRoot = document.getElementById('app');
@@ -62,6 +63,8 @@ function render(state) {
 
   if (state.pendingPopup) {
     renderCelebrationPopup(modalRoot, state);
+  } else if (!state.save?.studentName || state.showNameModal) {
+    renderNameGateModal(modalRoot, state);
   }
 
   const activeContinentId =

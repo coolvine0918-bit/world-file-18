@@ -17,7 +17,9 @@ import {
   saveCityProgress,
   saveLastLocation,
   saveRivalDifficulty,
+  saveStudentName,
 } from './storage.js';
+import { logGradeToSheet } from './sheetLogger.js';
 import { sound } from './sound.js';
 
 export const VIEWS = {
@@ -135,6 +137,7 @@ class GameStateManager {
       combo: initialSave.currentCombo || 0,
       maxSessionCombo: initialSave.maxCombo || 0,
       pendingPopup: null,
+      showNameModal: !initialSave.studentName,
     };
 
     const persistOnLeave = () => {
@@ -374,6 +377,29 @@ class GameStateManager {
     this.notify();
   }
 
+  setStudentName(name) {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) return false;
+    this.state.save = saveStudentName(trimmed);
+    this.state.showNameModal = false;
+    sound.playClick();
+    this.notify();
+    return true;
+  }
+
+  openNameModal() {
+    this.state.showNameModal = true;
+    sound.playClick();
+    this.notify();
+  }
+
+  closeNameModal() {
+    if (!this.state.save.studentName) return;
+    this.state.showNameModal = false;
+    sound.playClick();
+    this.notify();
+  }
+
   setRivalDifficulty() {
     this.state.rivalDifficulty = 'hard';
     this.state.save = saveRivalDifficulty('hard');
@@ -579,6 +605,18 @@ class GameStateManager {
       this.justCompletedWorld = false;
       this.justCompletedContinentId = null;
       this.justCompletedCountryId = null;
+      const continentName =
+        this.state.continents.find((c) => c.id === country.continent)?.name || country.continent;
+      logGradeToSheet({
+        studentName: this.state.save.studentName,
+        category: '국가종합',
+        continent: continentName,
+        country: country.country,
+        city: '전체(4도시)',
+        rank: grade.rank,
+        score: grade.totalScore,
+        wonRival: grade.totalScore >= rivalScore ? '승리' : '패배',
+      });
       this.state.pendingPopup = {
         type: 'WORLD_ALL_CLEAR',
         data: calculateWorldFinalGrade(this.state.save),
@@ -600,7 +638,19 @@ class GameStateManager {
           });
         });
         const grade = calculateContinentGrade({ countryScores, goldenFlagCount });
-        this.state.pendingPopup = {
+        const continentName =
+        this.state.continents.find((c) => c.id === country.continent)?.name || country.continent;
+      logGradeToSheet({
+        studentName: this.state.save.studentName,
+        category: '국가종합',
+        continent: continentName,
+        country: country.country,
+        city: '전체(4도시)',
+        rank: grade.rank,
+        score: grade.totalScore,
+        wonRival: grade.totalScore >= rivalScore ? '승리' : '패배',
+      });
+      this.state.pendingPopup = {
           type: 'CONTINENT_CLEAR',
           data: { continent, ...grade },
         };
@@ -625,6 +675,18 @@ class GameStateManager {
       const rivalSnap = this.state.rivalSnapshot;
       const rivalScore = rivalSnap?.rivalScore || 0;
       const rivalTreasures = rivalSnap?.rivalTotalTreasures || 0;
+      const continentName =
+        this.state.continents.find((c) => c.id === country.continent)?.name || country.continent;
+      logGradeToSheet({
+        studentName: this.state.save.studentName,
+        category: '국가종합',
+        continent: continentName,
+        country: country.country,
+        city: '전체(4도시)',
+        rank: grade.rank,
+        score: grade.totalScore,
+        wonRival: grade.totalScore >= rivalScore ? '승리' : '패배',
+      });
       this.state.pendingPopup = {
         type: 'COUNTRY_CLEAR',
         data: {
@@ -824,6 +886,20 @@ class GameStateManager {
     } else if (!prevCountryCleared && nowCountryCleared) {
       this.justCompletedCountryId = ac.data.id;
     }
+
+    logGradeToSheet({
+      studentName: this.state.save.studentName,
+      category: '도시',
+      continent: continent?.name || ac.data.continent,
+      country: ac.data.country,
+      city: city.name,
+      rank: breakdown.rank,
+      score: breakdown.totalScore,
+      firstTryRate: breakdown.firstTryRate,
+      wrongCount: breakdown.totalWrongCount,
+      elapsedSeconds: sess.elapsedSeconds,
+      wonRival: wonRivalFlag ? '승리' : '패배',
+    });
 
     sound.playStamp();
     this.notify();

@@ -47,6 +47,7 @@ export async function renderWorldMapView(root, state) {
         <header class="world-top-hud glass-card">
           <div class="brand-group" id="world-hud-left"></div>
           <div class="hud-actions">
+            <button id="btn-student-name" class="btn btn-secondary btn-sm" title="학생 이름 변경">👤 ${state.save.studentName || '이름 입력'}</button>
             <button id="btn-resume-session" class="btn btn-accent btn-sm" style="display: ${lastLoc ? 'inline-flex' : 'none'};">${resumeLabel}</button>
             <div class="stat-pill">
               <span class="stat-label">보물</span>
@@ -60,6 +61,10 @@ export async function renderWorldMapView(root, state) {
         <div id="world-bottom-dock" class="world-bottom-dock"></div>
       </div>
     `;
+
+    root.querySelector('#btn-student-name').addEventListener('click', () => {
+      gameState.openNameModal();
+    });
 
     root.querySelector('#btn-resume-session').addEventListener('click', () => {
       sound.playClick();
@@ -83,6 +88,10 @@ export async function renderWorldMapView(root, state) {
     }
     const trEl = root.querySelector('#world-treasure-count');
     if (trEl) trEl.textContent = `${foundTreasures} / 216`;
+    const nameBtn = root.querySelector('#btn-student-name');
+    if (nameBtn) {
+      nameBtn.textContent = `👤 ${state.save.studentName || '이름 입력'}`;
+    }
     const resumeBtn = root.querySelector('#btn-resume-session');
     if (resumeBtn) {
       resumeBtn.style.display = lastLoc ? 'inline-flex' : 'none';
