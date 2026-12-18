@@ -1,5 +1,5 @@
 import { gameState } from '../engine/gameState.js';
-import { getJetAvatarSvg, RIVAL_DIFFICULTIES } from '../engine/rivalEngine.js';
+import { getJetAvatarSvg } from '../engine/rivalEngine.js';
 import { sound } from '../engine/sound.js';
 
 export function renderCountryMapView(root, modalRoot, state) {
@@ -7,14 +7,14 @@ export function renderCountryMapView(root, modalRoot, state) {
   if (!ac) return;
   const country = ac.data;
   const rival = state.rivalSnapshot || {
-    difficulty: state.rivalDifficulty,
+    difficulty: 'hard',
     rivalTotalTreasures: 0,
     rivalScore: 0,
     rivalCurrentCityId: null,
     rivalCurrentCityName: '',
     rivalCityProgress: {},
     rivalClaimedCities: new Set(),
-    secondsUntilNextTreasure: 8,
+    secondsUntilNextTreasure: 5,
     stepProgress: 0,
     statusText: '🤖 제트가 탐색을 준비하고 있습니다...',
     isFinished: false,
@@ -80,18 +80,6 @@ export function renderCountryMapView(root, modalRoot, state) {
             <div class="race-bar-track">
               <div class="race-bar-fill jet" style="width: ${(rival.rivalTotalTreasures / 12) * 100}%"></div>
             </div>
-          </div>
-          <div class="rival-diff-row">
-            <span class="diff-label">라이벌 속도:</span>
-            ${Object.values(RIVAL_DIFFICULTIES)
-              .map(
-                (d) => `
-                <button class="diff-chip ${rival.difficulty === d.id ? 'active' : ''}" data-diff="${d.id}">
-                  ${d.label} (${d.intervalSec}초)
-                </button>
-              `
-              )
-              .join('')}
           </div>
         </div>
 
@@ -176,12 +164,6 @@ export function renderCountryMapView(root, modalRoot, state) {
   root.querySelector('#btn-country-mute').addEventListener('click', (e) => {
     sound.toggleMute();
     e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
-  });
-
-  root.querySelectorAll('.diff-chip').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      gameState.setRivalDifficulty(btn.dataset.diff);
-    });
   });
 
   root.querySelectorAll('.city-pin').forEach((el) => {

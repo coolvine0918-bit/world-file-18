@@ -44,7 +44,7 @@ export class RivalEngine {
   constructor({
     cityIds,
     cityNames = {},
-    difficulty = 'normal',
+    difficulty = 'hard',
     isCityClearedByPlayer,
     onTick,
     onUpdate,
@@ -53,7 +53,7 @@ export class RivalEngine {
   }) {
     this.cityOrder = shuffle(cityIds);
     this.cityNames = cityNames;
-    this.difficulty = RIVAL_DIFFICULTIES[difficulty] ? difficulty : 'normal';
+    this.difficulty = 'hard';
     this.isCityClearedByPlayer = isCityClearedByPlayer || (() => false);
     this.onTick = onTick;
     this.onUpdate = onUpdate;

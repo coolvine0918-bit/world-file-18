@@ -130,7 +130,7 @@ class GameStateManager {
       selectedContinentId: null,
       activeCountry: null,
       activeCityId: null,
-      rivalDifficulty: initialSave.rivalDifficulty || 'normal',
+      rivalDifficulty: 'hard',
       rivalSnapshot: null,
       combo: initialSave.currentCombo || 0,
       maxSessionCombo: initialSave.maxCombo || 0,
@@ -338,7 +338,7 @@ class GameStateManager {
     this.rivalEngine = new RivalEngine({
       cityIds: countryData.cities.map((c) => c.id),
       cityNames,
-      difficulty: this.state.rivalDifficulty,
+      difficulty: 'hard',
       isCityClearedByPlayer: (cityId) => {
         const sess = this.state.activeCountry?.citySessions?.[cityId];
         return Boolean(sess?.cleared);
@@ -374,14 +374,13 @@ class GameStateManager {
     this.notify();
   }
 
-  setRivalDifficulty(level) {
-    this.state.rivalDifficulty = level;
-    this.state.save = saveRivalDifficulty(level);
+  setRivalDifficulty() {
+    this.state.rivalDifficulty = 'hard';
+    this.state.save = saveRivalDifficulty('hard');
     if (this.rivalEngine) {
-      this.rivalEngine.setDifficulty(level);
+      this.rivalEngine.setDifficulty('hard');
       this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
     }
-    sound.playClick();
     this.notify();
   }
 
