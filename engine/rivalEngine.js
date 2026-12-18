@@ -6,7 +6,7 @@ export const RIVAL_DIFFICULTIES = {
 
 export function getJetAvatarSvg(className = 'jet-avatar') {
   return `
-    <svg class="${className}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="라이벌 제트">
+    <svg class="${className}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="라이벌 부영">
       <defs>
         <linearGradient id="jetBg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#1e293b"/>
@@ -77,7 +77,7 @@ export class RivalEngine {
     const firstCity = this.getCurrentCityName();
     this.statusText = firstCity
       ? `[${firstCity}] 빗장 해제 도전 중! 나보다 빠를 수 있을까?`
-      : '제트가 다음 도전을 준비하고 있습니다.';
+      : '부영이가 다음 도전을 준비하고 있습니다.';
   }
 
   getCurrentCityId() {
@@ -243,11 +243,11 @@ export class RivalEngine {
         this.stop();
       } else {
         const nextName = this.getCurrentCityName();
-        this.onAction?.(`⚡ 제트: "[${nextName}] 빗장 해제 도전 중! 나보다 빠를 수 있을까?"`);
+        this.onAction?.(`⚡ 부영: "[${nextName}] 빗장 해제 도전 중! 나보다 빠를 수 있을까?"`);
       }
     } else {
       this.statusText = `하하! [${cityName}] 보물 ${newCount}/3 먼저 챙겼다! (+250점)`;
-      this.onAction?.(`⚡ 제트: "하하! [${cityName}] 보물 ${newCount}/3 먼저 챙겼다! (+250점)"`);
+      this.onAction?.(`⚡ 부영: "하하! [${cityName}] 보물 ${newCount}/3 먼저 챙겼다! (+250점)"`);
     }
 
     this.onUpdate?.(this.getSnapshot());

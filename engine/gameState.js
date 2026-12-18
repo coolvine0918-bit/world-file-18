@@ -66,7 +66,7 @@ function updateRivalLiveDom(snapshot) {
     : snapshot.isReadingGrace
       ? `👀 읽기 보호 ${snapshot.graceSecondsLeft}초`
       : snapshot.isStunned
-        ? `💫 제트 주춤 (${snapshot.stunSecondsLeft}초)`
+        ? `💫 부영 주춤 (${snapshot.stunSecondsLeft}초)`
         : `${snapshot.secondsUntilNextTreasure}초 후 보물 획득`;
   const pct = `${Math.round((snapshot.stepProgress || 0) * 100)}%`;
 
@@ -99,12 +99,12 @@ function updateRivalLiveDom(snapshot) {
   const modalStatusEl = document.getElementById('modal-rival-status');
   if (modalStatusEl) {
     modalStatusEl.textContent = snapshot.isFinished
-      ? `🏁 제트 완주 (${snapshot.rivalTotalTreasures}/12)`
+      ? `🏁 부영 완주 (${snapshot.rivalTotalTreasures}/12)`
       : snapshot.isReadingGrace
-        ? `👀 읽기 보호 ${snapshot.graceSecondsLeft}초 · 제트 대기 중 (${snapshot.rivalTotalTreasures}/12)`
+        ? `👀 읽기 보호 ${snapshot.graceSecondsLeft}초 · 부영 대기 중 (${snapshot.rivalTotalTreasures}/12)`
         : snapshot.isStunned
-          ? `💫 제트 ${snapshot.stunSecondsLeft}초 주춤! (${snapshot.rivalTotalTreasures}/12)`
-          : `⚡ 제트 [${snapshot.rivalCurrentCityName}] 추격 중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
+          ? `💫 부영 ${snapshot.stunSecondsLeft}초 주춤! (${snapshot.rivalTotalTreasures}/12)`
+          : `⚡ 부영 [${snapshot.rivalCurrentCityName}] 추격 중 (${snapshot.rivalTotalTreasures}/12 · ${snapshot.secondsUntilNextTreasure}초)`;
   }
 
   const modalGaugeEl = document.getElementById('modal-rival-gauge');
@@ -364,7 +364,7 @@ class GameStateManager {
         if (this.isQuizModalOpen()) return;
         const city = countryData.cities.find((c) => c.id === cityId);
         sound.playRivalAlert();
-        this.toastCallback?.(`⚡ 라이벌 제트가 [${city?.name || cityId}] 보물을 먼저 선점했습니다!`);
+        this.toastCallback?.(`⚡ 라이벌 부영이가 [${city?.name || cityId}] 보물을 먼저 선점했습니다!`);
       },
     });
     this.state.rivalSnapshot = this.rivalEngine.getSnapshot();
@@ -454,8 +454,8 @@ class GameStateManager {
       this.clearCooldownTimer();
       const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
       if (eq.attemptsUsed === 1 && solveSec <= 5) {
-        this.rivalEngine?.delayRival(2, '⚡ 빠르네! 제트가 2초 주춤했다!');
-        eq.rivalEffect = '⚡ 스피드 돌파! 제트 2초 지연';
+        this.rivalEngine?.delayRival(2, '⚡ 빠르네! 부영이가 2초 주춤했다!');
+        eq.rivalEffect = '⚡ 스피드 돌파! 부영 2초 지연';
       } else {
         eq.rivalEffect = '';
       }
@@ -472,8 +472,8 @@ class GameStateManager {
 
     eq.attemptsUsed += 1;
     eq.wrongChoices.push(choiceIndex);
-    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
-    eq.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
+    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 부영이가 +3초 가속했다!');
+    eq.rivalEffect = '💨 오답 빈틈! 부영 +3초 가속';
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     this.startQuizCooldown(eq, QUIZ_COOLDOWN_MS);
 
@@ -709,8 +709,8 @@ class GameStateManager {
       }
       const solveSec = (Date.now() - (this.quizOpenedAt || Date.now())) / 1000;
       if (ts.attemptsUsed === 1 && solveSec <= 5) {
-        this.rivalEngine?.delayRival(2, '⚡ 스피드 돌파! 제트가 2초 주춤했다!');
-        ts.rivalEffect = '⚡ 스피드 돌파! 제트 2초 지연';
+        this.rivalEngine?.delayRival(2, '⚡ 스피드 돌파! 부영이가 2초 주춤했다!');
+        ts.rivalEffect = '⚡ 스피드 돌파! 부영 2초 지연';
       } else {
         ts.rivalEffect = '';
       }
@@ -736,8 +736,8 @@ class GameStateManager {
     ts.attemptsUsed += 1;
     ts.wrongChoices.push(choiceIndex);
     this.state.combo = 0;
-    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 제트가 +3초 가속했다!');
-    ts.rivalEffect = '💨 오답 빈틈! 제트 +3초 가속';
+    this.rivalEngine?.boostRival(3, '💨 오답 빈틈! 부영이가 +3초 가속했다!');
+    ts.rivalEffect = '💨 오답 빈틈! 부영 +3초 가속';
     this.state.rivalSnapshot = this.rivalEngine?.getSnapshot() || null;
     this.startQuizCooldown(ts, QUIZ_COOLDOWN_MS);
     sound.playWrong();

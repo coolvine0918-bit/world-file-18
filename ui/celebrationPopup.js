@@ -24,8 +24,8 @@ export function renderCelebrationPopup(modalRoot, state) {
           <div class="rival-verdict-banner ${d.wonRival ? 'won' : 'lost'}">
             ${
               d.wonRival
-                ? `🏆 라이벌 제트 격파! (나 ${d.totalScore.toLocaleString()}점 vs 제트 ${d.rivalScore.toLocaleString()}점)`
-                : `⚡ 제트 ${d.rivalScore.toLocaleString()}점! 다음 나라에서 설욕하자!`
+                ? `🏆 라이벌 부영 격파! (나 ${d.totalScore.toLocaleString()}점 vs 부영 ${d.rivalScore.toLocaleString()}점)`
+                : `⚡ 부영 ${d.rivalScore.toLocaleString()}점! 다음 나라에서 설욕하자!`
             }
           </div>
 

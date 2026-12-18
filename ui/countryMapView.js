@@ -16,7 +16,7 @@ export function renderCountryMapView(root, modalRoot, state) {
     rivalClaimedCities: new Set(),
     secondsUntilNextTreasure: 5,
     stepProgress: 0,
-    statusText: '🤖 제트가 탐색을 준비하고 있습니다...',
+    statusText: '🤖 부영이가 탐색을 준비하고 있습니다...',
     isFinished: false,
   };
 
@@ -57,7 +57,7 @@ export function renderCountryMapView(root, modalRoot, state) {
             </div>
             <div class="rival-hud-main">
               <div class="rival-top-line">
-                <span class="rival-avatar-badge">라이벌 제트</span>
+                <span class="rival-avatar-badge">라이벌 부영</span>
                 <span class="rival-countdown-pill" id="rival-countdown-text">
                   ${rival.isFinished ? '완주!' : `${rival.secondsUntilNextTreasure}초 후 보물 획득`}
                 </span>
@@ -71,7 +71,7 @@ export function renderCountryMapView(root, modalRoot, state) {
           <div class="rival-race-header">
             <span class="race-tag me">🧭 나: <strong>${playerTreasuresInCountry}</strong>/12 (${playerCountryScore}점)</span>
             <span class="race-vs">대결</span>
-            <span class="race-tag jet">⚡ 제트: <strong>${rival.rivalTotalTreasures}</strong>/12 (${rival.rivalScore || 0}점)</span>
+            <span class="race-tag jet">⚡ 부영: <strong>${rival.rivalTotalTreasures}</strong>/12 (${rival.rivalScore || 0}점)</span>
           </div>
           <div class="rival-progress-bars">
             <div class="race-bar-track">
@@ -131,11 +131,11 @@ export function renderCountryMapView(root, modalRoot, state) {
                       isRivalHere
                         ? `<div class="rival-map-avatar-marker">
                              ${getJetAvatarSvg('jet-avatar jet-avatar-pin')}
-                             <span class="rival-pin-tag is-active-pulse">⚡ 제트 탐색중 (${rival.rivalCityProgress[city.id] || 0}/3)</span>
+                             <span class="rival-pin-tag is-active-pulse">⚡ 부영 탐색중 (${rival.rivalCityProgress[city.id] || 0}/3)</span>
                            </div>`
                         : ''
                     }
-                    ${!isRivalHere && isRivalClaimed ? `<span class="rival-pin-tag claimed">⚡ 제트 선점</span>` : ''}
+                    ${!isRivalHere && isRivalClaimed ? `<span class="rival-pin-tag claimed">⚡ 부영 선점</span>` : ''}
                     <span class="city-pin-pulse"></span>
                     <span class="city-pin-core">${coreIcon}</span>
                     <span class="city-pin-label">
@@ -238,7 +238,7 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             ? `
             <div id="quiz-cooldown-banner" class="quiz-cooldown-banner">
               <div class="cooldown-text">
-                ⏳ <strong>오답 페널티!</strong> <span id="quiz-cooldown-sec">${cooldownSec}</span>초 후 다시 선택할 수 있습니다. (제트 +3초 가속!)
+                ⏳ <strong>오답 페널티!</strong> <span id="quiz-cooldown-sec">${cooldownSec}</span>초 후 다시 선택할 수 있습니다. (부영 +3초 가속!)
               </div>
               <div class="cooldown-track">
                 <div id="quiz-cooldown-fill" class="cooldown-fill" style="width: ${cooldownPct}%"></div>
@@ -254,12 +254,12 @@ function renderEntryQuizModal(modalRoot, ac, rival) {
             <span id="modal-rival-status">
               ${
                 rival.isFinished
-                  ? `🏁 제트 완주 (${rival.rivalTotalTreasures}/12)`
+                  ? `🏁 부영 완주 (${rival.rivalTotalTreasures}/12)`
                   : rival.isReadingGrace
-                    ? `👀 읽기 보호 ${rival.graceSecondsLeft}초 · 제트 대기 중 (${rival.rivalTotalTreasures}/12)`
+                    ? `👀 읽기 보호 ${rival.graceSecondsLeft}초 · 부영 대기 중 (${rival.rivalTotalTreasures}/12)`
                     : rival.isStunned
-                      ? `💫 제트 ${rival.stunSecondsLeft}초 주춤! (${rival.rivalTotalTreasures}/12)`
-                      : `⚡ 제트 [${rival.rivalCurrentCityName || ''}] 추격 중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
+                      ? `💫 부영 ${rival.stunSecondsLeft}초 주춤! (${rival.rivalTotalTreasures}/12)`
+                      : `⚡ 부영 [${rival.rivalCurrentCityName || ''}] 추격 중 (${rival.rivalTotalTreasures}/12 · ${rival.secondsUntilNextTreasure}초)`
               }
             </span>
           </div>
